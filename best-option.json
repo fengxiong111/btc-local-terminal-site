@@ -1,7 +1,7 @@
 {
   "schema": "tce-best-option-v1",
-  "generated_at_ms": 1795887960890,
-  "expires_at_ms": 1795889460890,
+  "generated_at_ms": 1795906770238,
+  "expires_at_ms": 1795908270238,
   "mode": "READ_ONLY",
   "tradable": false,
   "auto_order": false,
@@ -17,14 +17,14 @@
     "put_strike": 61000,
     "expiry_ms": 1798185600000,
     "qty_contracts": 1,
-    "premium_with_entry_fees_usdt": 56.6909,
-    "immediate_exit_net_usdt": 55.0898,
-    "roundtrip_loss_fraction": 0.0282,
-    "combined_delta": -0.2024,
-    "gamma_5pct_approx_usdt": 4.3817,
+    "premium_with_entry_fees_usdt": 57.0538,
+    "immediate_exit_net_usdt": 55.7477,
+    "roundtrip_loss_fraction": 0.0229,
+    "combined_delta": -0.1946,
+    "gamma_5pct_approx_usdt": 4.3753,
     "conservative_rv_assumption": 0.44864540246783896,
-    "modeled_expiry_net_usdt": -3.9095,
-    "score": -0.069,
+    "modeled_expiry_net_usdt": -4.6581,
+    "score": -0.0816,
     "venue": "OKX",
     "settlement_ccy": "BTC",
     "min_notional_btc": 0.01,
@@ -54,12 +54,12 @@
   },
   "venue_diagnostics": {
     "OKX": {
-      "normalized": 776,
+      "normalized": 770,
       "detail": {
         "raw_instruments": 810,
         "raw_tickers": 810,
         "raw_greeks": 810,
-        "pairable": 776,
+        "pairable": 770,
         "regex": 810,
         "live": 810,
         "btc_settlement": 810,
@@ -86,7 +86,7 @@
             "BTC-USD-261129-59250-C",
             "BTC-USD-261129-59250-P"
           ],
-          "cost": 6.8195115,
+          "cost": 4.988793875999999,
           "expiry_ms": 1795939200000
         }
       }
@@ -113,7 +113,7 @@
   "capital_at_risk": 0,
   "straddle_ladder": {
     "schema": "btc-atm-straddle-ladder-v1",
-    "generated_at_ms": 1795887960890,
+    "generated_at_ms": 1795906770238,
     "state": "SHADOW",
     "rows": [
       {
@@ -123,16 +123,16 @@
         "call_strike": 59250,
         "put_strike": 59250,
         "expiry_ms": 1795939200000,
-        "index_price_usd": 59300.1,
+        "index_price_usd": 59369.2,
         "coin_qty": 0.01,
         "min_call_contracts": 1,
         "min_put_contracts": 1,
-        "all_in_cost_usd": 6.82,
-        "breakeven_low_usd": 58568.05,
-        "breakeven_high_usd": 59931.95,
-        "roundtrip_fraction": 0.1565,
+        "all_in_cost_usd": 4.99,
+        "breakeven_low_usd": 58751.12,
+        "breakeven_high_usd": 59748.88,
+        "roundtrip_fraction": 0.1546,
         "verified_depth": true,
-        "quote_time_ms": 1795887959754
+        "quote_time_ms": 1795906769151
       },
       {
         "venue": "OKX",
@@ -141,16 +141,16 @@
         "call_strike": 59250,
         "put_strike": 59250,
         "expiry_ms": 1796025600000,
-        "index_price_usd": 59300.1,
+        "index_price_usd": 59369.2,
         "coin_qty": 0.01,
         "min_call_contracts": 1,
         "min_put_contracts": 1,
-        "all_in_cost_usd": 13.4,
-        "breakeven_low_usd": 57909.82,
-        "breakeven_high_usd": 60590.18,
+        "all_in_cost_usd": 13.42,
+        "breakeven_low_usd": 57908.26,
+        "breakeven_high_usd": 60591.74,
         "roundtrip_fraction": 0.0973,
         "verified_depth": true,
-        "quote_time_ms": 1795887959954
+        "quote_time_ms": 1795906769351
       },
       {
         "venue": "OKX",
@@ -159,16 +159,16 @@
         "call_strike": 59500,
         "put_strike": 59500,
         "expiry_ms": 1796112000000,
-        "index_price_usd": 59300.1,
+        "index_price_usd": 59369.2,
         "coin_qty": 0.01,
         "min_call_contracts": 1,
         "min_put_contracts": 1,
-        "all_in_cost_usd": 19.33,
-        "breakeven_low_usd": 57566.82,
-        "breakeven_high_usd": 61433.18,
-        "roundtrip_fraction": 0.0675,
+        "all_in_cost_usd": 19.35,
+        "breakeven_low_usd": 57564.56,
+        "breakeven_high_usd": 61435.44,
+        "roundtrip_fraction": 0.0828,
         "verified_depth": true,
-        "quote_time_ms": 1795887960154
+        "quote_time_ms": 1795906769551
       },
       {
         "venue": "OKX",
@@ -177,16 +177,16 @@
         "call_strike": 59500,
         "put_strike": 59500,
         "expiry_ms": 1796371200000,
-        "index_price_usd": 59300.1,
+        "index_price_usd": 59369.2,
         "coin_qty": 0.01,
         "min_call_contracts": 1,
         "min_put_contracts": 1,
-        "all_in_cost_usd": 30.6,
-        "breakeven_low_usd": 56440.11,
-        "breakeven_high_usd": 62559.89,
-        "roundtrip_fraction": 0.0426,
+        "all_in_cost_usd": 30.93,
+        "breakeven_low_usd": 56406.86,
+        "breakeven_high_usd": 62593.14,
+        "roundtrip_fraction": 0.0422,
         "verified_depth": true,
-        "quote_time_ms": 1795887960604
+        "quote_time_ms": 1795906769951
       },
       {
         "venue": "OKX",
@@ -195,16 +195,16 @@
         "call_strike": 59000,
         "put_strike": 59000,
         "expiry_ms": 1796976000000,
-        "index_price_usd": 59300.1,
+        "index_price_usd": 59369.2,
         "coin_qty": 0.01,
         "min_call_contracts": 1,
         "min_put_contracts": 1,
-        "all_in_cost_usd": 48.09,
-        "breakeven_low_usd": 54190.76,
-        "breakeven_high_usd": 63809.24,
-        "roundtrip_fraction": 0.0271,
+        "all_in_cost_usd": 48.45,
+        "breakeven_low_usd": 54155.47,
+        "breakeven_high_usd": 63844.53,
+        "roundtrip_fraction": 0.0331,
         "verified_depth": true,
-        "quote_time_ms": 1795887960804
+        "quote_time_ms": 1795906770151
       }
     ],
     "source": "REAL_PUBLIC_L2",
