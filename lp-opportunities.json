@@ -1,7 +1,7 @@
 {
   "schema": "lp-radar-v1",
   "policy_version": "FEE_24H_TVL100K_MCAP500K_DISCOVERY",
-  "generated_at_ms": 1795884883441,
+  "generated_at_ms": 1795937514931,
   "read_only": true,
   "merkl": {
     "state": "NO_VERIFIED_NET_EDGE",
@@ -24,8 +24,8 @@
       "chain_id": 4663,
       "pool_identifier": "0xa791e5169faf703c0b63fd9552c33ec1128a773a00f5dc33a640da62a022cd35",
       "type": "UNISWAP_V4",
-      "tvl_usd": 3130232.5288430536,
-      "incentive_apr_pct": 29.15118898011272,
+      "tvl_usd": 3339795.4665826997,
+      "incentive_apr_pct": 27.322032415765744,
       "valid_campaign_count": 1,
       "reward_tokens": [
         "USDG"
@@ -35,7 +35,7 @@
         "ETH",
         "USDG"
       ],
-      "score": 33.523867,
+      "score": 31.420337,
       "reward_policy": {
         "out_of_range_incentivized": false,
         "fee_weight_min": 10000,
@@ -60,29 +60,29 @@
     "best": null,
     "fee_leader": {
       "platform": "Meteora",
-      "name": "MoonBoy-SOL",
-      "address": "5zpKxLAdxPYnaSFLLnuBkYXYQaaZXcTovs8SWLC4PTPe",
+      "name": "TRUMP-USDC",
+      "address": "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
       "token_mints": [
-        "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
-        "So11111111111111111111111111111111111111112"
+        "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "MoonBoy",
-        "SOL"
+        "TRUMP",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 1206678.046671341,
-      "token_y_market_cap_usd": 41587014462.26928,
-      "min_token_market_cap_usd": 1206678.046671341,
-      "tvl_usd": 112188.08764352012,
-      "fee_24h_usd": 19470.107287037375,
-      "fee_30m_usd": 1796.0234601425736,
-      "fee_1h_usd": 2377.6853247363792,
-      "fee_4h_usd": 4785.780457911711,
-      "volume_24h_usd": 1126285.555424566,
-      "pool_age_days": 0.8,
-      "pool_base_fee_pct": 0.6,
+      "token_x_market_cap_usd": 218624450.03224424,
+      "token_y_market_cap_usd": 8686385610.03051,
+      "min_token_market_cap_usd": 218624450.03224424,
+      "tvl_usd": 3375322.9096377706,
+      "fee_24h_usd": 2435.7883068153014,
+      "fee_30m_usd": 14.64776852674938,
+      "fee_1h_usd": 24.52915581220111,
+      "fee_4h_usd": 198.5708638412761,
+      "volume_24h_usd": 2582645.646677807,
+      "pool_age_days": 680,
+      "pool_base_fee_pct": 0.1,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 19470.107287037375,
+      "ranking_value_usd": 2435.7883068153014,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -95,29 +95,29 @@
     },
     "research_leader": {
       "platform": "Meteora",
-      "name": "MoonBoy-SOL",
-      "address": "5zpKxLAdxPYnaSFLLnuBkYXYQaaZXcTovs8SWLC4PTPe",
+      "name": "TRUMP-USDC",
+      "address": "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
       "token_mints": [
-        "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
-        "So11111111111111111111111111111111111111112"
+        "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "MoonBoy",
-        "SOL"
+        "TRUMP",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 1206678.046671341,
-      "token_y_market_cap_usd": 41587014462.26928,
-      "min_token_market_cap_usd": 1206678.046671341,
-      "tvl_usd": 112188.08764352012,
-      "fee_24h_usd": 19470.107287037375,
-      "fee_30m_usd": 1796.0234601425736,
-      "fee_1h_usd": 2377.6853247363792,
-      "fee_4h_usd": 4785.780457911711,
-      "volume_24h_usd": 1126285.555424566,
-      "pool_age_days": 0.8,
-      "pool_base_fee_pct": 0.6,
+      "token_x_market_cap_usd": 218624450.03224424,
+      "token_y_market_cap_usd": 8686385610.03051,
+      "min_token_market_cap_usd": 218624450.03224424,
+      "tvl_usd": 3375322.9096377706,
+      "fee_24h_usd": 2435.7883068153014,
+      "fee_30m_usd": 14.64776852674938,
+      "fee_1h_usd": 24.52915581220111,
+      "fee_4h_usd": 198.5708638412761,
+      "volume_24h_usd": 2582645.646677807,
+      "pool_age_days": 680,
+      "pool_base_fee_pct": 0.1,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 19470.107287037375,
+      "ranking_value_usd": 2435.7883068153014,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -132,8 +132,8 @@
     "min_tvl_usd": 100000,
     "min_token_market_cap_usd": 500000,
     "token_market_cap_rule": "BOTH_TOKENS",
-    "sampled": 143,
-    "api_total_after_tvl_filter": 143,
+    "sampled": 141,
+    "api_total_after_tvl_filter": 141,
     "pages": 1,
     "page_size": 200,
     "max_pages": 12,
