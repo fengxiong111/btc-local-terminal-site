@@ -1,7 +1,7 @@
 {
   "schema": "lp-radar-v1",
   "policy_version": "FEE_24H_TVL100K_MCAP500K_DISCOVERY",
-  "generated_at_ms": 1796091195960,
+  "generated_at_ms": 1796164893610,
   "read_only": true,
   "merkl": {
     "state": "NO_VERIFIED_NET_EDGE",
@@ -24,8 +24,8 @@
       "chain_id": 4663,
       "pool_identifier": "0xa791e5169faf703c0b63fd9552c33ec1128a773a00f5dc33a640da62a022cd35",
       "type": "UNISWAP_V4",
-      "tvl_usd": 3476714.325467248,
-      "incentive_apr_pct": 26.246044816390427,
+      "tvl_usd": 3527818.345039641,
+      "incentive_apr_pct": 25.86584429107691,
       "valid_campaign_count": 1,
       "reward_tokens": [
         "USDG"
@@ -35,7 +35,7 @@
         "ETH",
         "USDG"
       ],
-      "score": 30.182952,
+      "score": 29.745721,
       "reward_policy": {
         "out_of_range_incentivized": false,
         "fee_weight_min": 10000,
@@ -60,29 +60,29 @@
     "best": null,
     "fee_leader": {
       "platform": "Meteora",
-      "name": "MU-USDC",
-      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
+      "name": "CLAUDIA-SOL",
+      "address": "4XtavTkbwQpoTiQWswbyvBF3z4Cj5CjjfGGiDMZFk116",
       "token_mints": [
-        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+        "So11111111111111111111111111111111111111112"
       ],
       "token_symbols": [
-        "MU",
-        "USDC"
+        "CLAUDIA",
+        "SOL"
       ],
-      "token_x_market_cap_usd": 4971140.9369487455,
-      "token_y_market_cap_usd": 8403491529.930867,
-      "min_token_market_cap_usd": 4971140.9369487455,
-      "tvl_usd": 2711285.004190958,
-      "fee_24h_usd": 9947.251955680247,
-      "fee_30m_usd": 210.16262941042407,
-      "fee_1h_usd": 525.124589870677,
-      "fee_4h_usd": 1511.9928966102073,
-      "volume_24h_usd": 5446875.042557717,
-      "pool_age_days": 161.5,
-      "pool_base_fee_pct": 0.2,
+      "token_x_market_cap_usd": 12039752.515882872,
+      "token_y_market_cap_usd": 42585644473.68916,
+      "min_token_market_cap_usd": 12039752.515882872,
+      "tvl_usd": 406979.4241186894,
+      "fee_24h_usd": 28275.64504433719,
+      "fee_30m_usd": 830.9176730742606,
+      "fee_1h_usd": 2763.6772346203534,
+      "fee_4h_usd": 11238.943398130608,
+      "volume_24h_usd": 1820294.7294925172,
+      "pool_age_days": 47,
+      "pool_base_fee_pct": 0.75,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 9947.251955680247,
+      "ranking_value_usd": 28275.64504433719,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -95,29 +95,29 @@
     },
     "research_leader": {
       "platform": "Meteora",
-      "name": "MU-USDC",
-      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
+      "name": "CLAUDIA-SOL",
+      "address": "4XtavTkbwQpoTiQWswbyvBF3z4Cj5CjjfGGiDMZFk116",
       "token_mints": [
-        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+        "So11111111111111111111111111111111111111112"
       ],
       "token_symbols": [
-        "MU",
-        "USDC"
+        "CLAUDIA",
+        "SOL"
       ],
-      "token_x_market_cap_usd": 4971140.9369487455,
-      "token_y_market_cap_usd": 8403491529.930867,
-      "min_token_market_cap_usd": 4971140.9369487455,
-      "tvl_usd": 2711285.004190958,
-      "fee_24h_usd": 9947.251955680247,
-      "fee_30m_usd": 210.16262941042407,
-      "fee_1h_usd": 525.124589870677,
-      "fee_4h_usd": 1511.9928966102073,
-      "volume_24h_usd": 5446875.042557717,
-      "pool_age_days": 161.5,
-      "pool_base_fee_pct": 0.2,
+      "token_x_market_cap_usd": 12039752.515882872,
+      "token_y_market_cap_usd": 42585644473.68916,
+      "min_token_market_cap_usd": 12039752.515882872,
+      "tvl_usd": 406979.4241186894,
+      "fee_24h_usd": 28275.64504433719,
+      "fee_30m_usd": 830.9176730742606,
+      "fee_1h_usd": 2763.6772346203534,
+      "fee_4h_usd": 11238.943398130608,
+      "volume_24h_usd": 1820294.7294925172,
+      "pool_age_days": 47,
+      "pool_base_fee_pct": 0.75,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 9947.251955680247,
+      "ranking_value_usd": 28275.64504433719,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -132,8 +132,8 @@
     "min_tvl_usd": 100000,
     "min_token_market_cap_usd": 500000,
     "token_market_cap_rule": "BOTH_TOKENS",
-    "sampled": 139,
-    "api_total_after_tvl_filter": 139,
+    "sampled": 140,
+    "api_total_after_tvl_filter": 140,
     "pages": 1,
     "page_size": 200,
     "max_pages": 12,
