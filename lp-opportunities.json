@@ -1,7 +1,7 @@
 {
   "schema": "lp-radar-v1",
   "policy_version": "FEE_24H_TVL100K_MCAP500K_DISCOVERY",
-  "generated_at_ms": 1797455216524,
+  "generated_at_ms": 1797487003116,
   "read_only": true,
   "merkl": {
     "state": "NO_VERIFIED_NET_EDGE",
@@ -19,27 +19,27 @@
     "best": null,
     "research_leader": {
       "platform": "Merkl",
-      "name": "Provide liquidity to UniswapV4 USDG-MU 0.05%",
-      "opportunity_id": "2802800734324954374",
-      "chain_id": 4663,
-      "pool_identifier": "0xc9dff44f8d08713e07daf8efab6f533cc182f7e2f2f29429a983ab6604b270b1",
+      "name": "Provide liquidity to UniswapV4 SGLD-USDC 0.35%",
+      "opportunity_id": "7572486957863834583",
+      "chain_id": 8453,
+      "pool_identifier": "0x84acc138653847d2f84a5759f62dfb78e61e463d07666bd4c6dc8a45364cef17",
       "type": "UNISWAP_V4",
-      "tvl_usd": 391512.3173861229,
-      "incentive_apr_pct": 33.1958525455951,
+      "tvl_usd": 212006.0322557846,
+      "incentive_apr_pct": 233.73837469164,
       "valid_campaign_count": 1,
       "reward_tokens": [
-        "USDG"
+        "SGLD"
       ],
-      "nearest_end_unix_sec": 1798117200,
+      "nearest_end_unix_sec": 1798646400,
       "underlying_tokens": [
-        "USDG",
-        "MU"
+        "SGLD",
+        "USDC"
       ],
-      "score": 26.706033,
+      "score": 27.674958,
       "reward_policy": {
         "out_of_range_incentivized": false,
-        "fee_weight_min": 10000,
-        "fee_weight_max": 10000,
+        "fee_weight_min": 2000,
+        "fee_weight_max": 2000,
         "position_claimability": "UNKNOWN_NO_POSITION_OR_CAMPAIGN_PROOF"
       },
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
@@ -60,29 +60,29 @@
     "best": null,
     "fee_leader": {
       "platform": "Meteora",
-      "name": "TWO-SOL",
-      "address": "cC5kYKLWpD1nmCwvb8YGtZjqNuyAbe58b8HeuZiAuJV",
+      "name": "MU-USDC",
+      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
       "token_mints": [
-        "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
-        "So11111111111111111111111111111111111111112"
+        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "TWO",
-        "SOL"
+        "MU",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 2611519.609218743,
-      "token_y_market_cap_usd": 32058911963.119064,
-      "min_token_market_cap_usd": 2611519.609218743,
-      "tvl_usd": 190805.31500550068,
-      "fee_24h_usd": 15903.633837914736,
-      "fee_30m_usd": 75.4391326143182,
-      "fee_1h_usd": 153.42773358846125,
-      "fee_4h_usd": 2126.3837277702783,
-      "volume_24h_usd": 730351.0191137007,
-      "pool_age_days": 7.3,
-      "pool_base_fee_pct": 2,
+      "token_x_market_cap_usd": 4710076.257806876,
+      "token_y_market_cap_usd": 7934327294.00307,
+      "min_token_market_cap_usd": 4710076.257806876,
+      "tvl_usd": 3910827.140373984,
+      "fee_24h_usd": 16882.486834125568,
+      "fee_30m_usd": 0,
+      "fee_1h_usd": 1.3716200610481422,
+      "fee_4h_usd": 713.5239521283447,
+      "volume_24h_usd": 9271747.573456883,
+      "pool_age_days": 177.7,
+      "pool_base_fee_pct": 0.2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 15903.633837914736,
+      "ranking_value_usd": 16882.486834125568,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -95,29 +95,29 @@
     },
     "research_leader": {
       "platform": "Meteora",
-      "name": "TWO-SOL",
-      "address": "cC5kYKLWpD1nmCwvb8YGtZjqNuyAbe58b8HeuZiAuJV",
+      "name": "MU-USDC",
+      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
       "token_mints": [
-        "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
-        "So11111111111111111111111111111111111111112"
+        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "TWO",
-        "SOL"
+        "MU",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 2611519.609218743,
-      "token_y_market_cap_usd": 32058911963.119064,
-      "min_token_market_cap_usd": 2611519.609218743,
-      "tvl_usd": 190805.31500550068,
-      "fee_24h_usd": 15903.633837914736,
-      "fee_30m_usd": 75.4391326143182,
-      "fee_1h_usd": 153.42773358846125,
-      "fee_4h_usd": 2126.3837277702783,
-      "volume_24h_usd": 730351.0191137007,
-      "pool_age_days": 7.3,
-      "pool_base_fee_pct": 2,
+      "token_x_market_cap_usd": 4710076.257806876,
+      "token_y_market_cap_usd": 7934327294.00307,
+      "min_token_market_cap_usd": 4710076.257806876,
+      "tvl_usd": 3910827.140373984,
+      "fee_24h_usd": 16882.486834125568,
+      "fee_30m_usd": 0,
+      "fee_1h_usd": 1.3716200610481422,
+      "fee_4h_usd": 713.5239521283447,
+      "volume_24h_usd": 9271747.573456883,
+      "pool_age_days": 177.7,
+      "pool_base_fee_pct": 0.2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 15903.633837914736,
+      "ranking_value_usd": 16882.486834125568,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -132,8 +132,8 @@
     "min_tvl_usd": 100000,
     "min_token_market_cap_usd": 500000,
     "token_market_cap_rule": "BOTH_TOKENS",
-    "sampled": 134,
-    "api_total_after_tvl_filter": 134,
+    "sampled": 135,
+    "api_total_after_tvl_filter": 135,
     "pages": 1,
     "page_size": 200,
     "max_pages": 12,
