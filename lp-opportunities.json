@@ -1,11 +1,11 @@
 {
   "schema": "lp-radar-v1",
   "policy_version": "FEE_24H_TVL100K_MCAP500K_DISCOVERY",
-  "generated_at_ms": 1797831904940,
+  "generated_at_ms": 1797875784478,
   "read_only": true,
   "merkl": {
     "state": "NO_VERIFIED_NET_EDGE",
-    "sampled": 33,
+    "sampled": 29,
     "identity_check": "MATCHED",
     "types": [
       "UNISWAP_V3",
@@ -19,27 +19,27 @@
     "best": null,
     "research_leader": {
       "platform": "Merkl",
-      "name": "Provide liquidity to UniswapV4 SGLD-USDC 0.35%",
-      "opportunity_id": "7572486957863834583",
-      "chain_id": 8453,
-      "pool_identifier": "0x84acc138653847d2f84a5759f62dfb78e61e463d07666bd4c6dc8a45364cef17",
+      "name": "Provide liquidity to UniswapV4 USDG-MU 0.05%",
+      "opportunity_id": "2802800734324954374",
+      "chain_id": 4663,
+      "pool_identifier": "0xc9dff44f8d08713e07daf8efab6f533cc182f7e2f2f29429a983ab6604b270b1",
       "type": "UNISWAP_V4",
-      "tvl_usd": 235423.80321404155,
-      "incentive_apr_pct": 189.5527945047674,
+      "tvl_usd": 417641.03679434763,
+      "incentive_apr_pct": 31.11597356676153,
       "valid_campaign_count": 1,
       "reward_tokens": [
-        "SGLD"
+        "USDG"
       ],
-      "nearest_end_unix_sec": 1798646400,
+      "nearest_end_unix_sec": 1798117200,
       "underlying_tokens": [
-        "SGLD",
-        "USDC"
+        "USDG",
+        "MU"
       ],
-      "score": 23.650385,
+      "score": 16.334827,
       "reward_policy": {
         "out_of_range_incentivized": false,
-        "fee_weight_min": 2000,
-        "fee_weight_max": 2000,
+        "fee_weight_min": 10000,
+        "fee_weight_max": 10000,
         "position_claimability": "UNKNOWN_NO_POSITION_OR_CAMPAIGN_PROOF"
       },
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
@@ -60,29 +60,29 @@
     "best": null,
     "fee_leader": {
       "platform": "Meteora",
-      "name": "SOL-USDC",
-      "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+      "name": "Cheese-SOL",
+      "address": "4ZWg3FrdWNQyR46yPdQ1oNavSC8jLNvj2rHD3BL6tbir",
       "token_mints": [
-        "So11111111111111111111111111111111111111112",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        "5kMez1eEsZ8FVTaukwrn2vyuGLEXGBCpfK5SRkqPpump",
+        "So11111111111111111111111111111111111111112"
       ],
       "token_symbols": [
-        "SOL",
-        "USDC"
+        "Cheese",
+        "SOL"
       ],
-      "token_x_market_cap_usd": 35178912246.484184,
-      "token_y_market_cap_usd": 8095810862.520483,
-      "min_token_market_cap_usd": 8095810862.520483,
-      "tvl_usd": 2145938.3710123193,
-      "fee_24h_usd": 5896.4648706741855,
-      "fee_30m_usd": 20.56244399996299,
-      "fee_1h_usd": 69.72173261366716,
-      "fee_4h_usd": 347.1882333577731,
-      "volume_24h_usd": 12603198.433951434,
-      "pool_age_days": 996.1,
-      "pool_base_fee_pct": 0.04,
+      "token_x_market_cap_usd": 1178905.5720480536,
+      "token_y_market_cap_usd": 34044015219.31033,
+      "min_token_market_cap_usd": 1178905.5720480536,
+      "tvl_usd": 114371.58081052988,
+      "fee_24h_usd": 8369.913270949426,
+      "fee_30m_usd": 1540.1253322979812,
+      "fee_1h_usd": 2058.268866501366,
+      "fee_4h_usd": 3366.6465048359287,
+      "volume_24h_usd": 325819.8913989892,
+      "pool_age_days": 0.6,
+      "pool_base_fee_pct": 2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 5896.4648706741855,
+      "ranking_value_usd": 8369.913270949426,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -95,29 +95,29 @@
     },
     "research_leader": {
       "platform": "Meteora",
-      "name": "SOL-USDC",
-      "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+      "name": "Cheese-SOL",
+      "address": "4ZWg3FrdWNQyR46yPdQ1oNavSC8jLNvj2rHD3BL6tbir",
       "token_mints": [
-        "So11111111111111111111111111111111111111112",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        "5kMez1eEsZ8FVTaukwrn2vyuGLEXGBCpfK5SRkqPpump",
+        "So11111111111111111111111111111111111111112"
       ],
       "token_symbols": [
-        "SOL",
-        "USDC"
+        "Cheese",
+        "SOL"
       ],
-      "token_x_market_cap_usd": 35178912246.484184,
-      "token_y_market_cap_usd": 8095810862.520483,
-      "min_token_market_cap_usd": 8095810862.520483,
-      "tvl_usd": 2145938.3710123193,
-      "fee_24h_usd": 5896.4648706741855,
-      "fee_30m_usd": 20.56244399996299,
-      "fee_1h_usd": 69.72173261366716,
-      "fee_4h_usd": 347.1882333577731,
-      "volume_24h_usd": 12603198.433951434,
-      "pool_age_days": 996.1,
-      "pool_base_fee_pct": 0.04,
+      "token_x_market_cap_usd": 1178905.5720480536,
+      "token_y_market_cap_usd": 34044015219.31033,
+      "min_token_market_cap_usd": 1178905.5720480536,
+      "tvl_usd": 114371.58081052988,
+      "fee_24h_usd": 8369.913270949426,
+      "fee_30m_usd": 1540.1253322979812,
+      "fee_1h_usd": 2058.268866501366,
+      "fee_4h_usd": 3366.6465048359287,
+      "volume_24h_usd": 325819.8913989892,
+      "pool_age_days": 0.6,
+      "pool_base_fee_pct": 2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 5896.4648706741855,
+      "ranking_value_usd": 8369.913270949426,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
