@@ -1,7 +1,7 @@
 {
   "schema": "lp-radar-v1",
   "policy_version": "FEE_24H_TVL100K_MCAP500K_DISCOVERY",
-  "generated_at_ms": 1798040953101,
+  "generated_at_ms": 1798092675408,
   "read_only": true,
   "merkl": {
     "state": "NO_VERIFIED_NET_EDGE",
@@ -24,8 +24,8 @@
       "chain_id": 143,
       "pool_identifier": "0x18a9fc874581f3ba12b7898f80a683c66fd5877fd74b26a85ba9a3a79c549954",
       "type": "UNISWAP_V4",
-      "tvl_usd": 208749.4058021524,
-      "incentive_apr_pct": 22.791771209401208,
+      "tvl_usd": 209409.92462040365,
+      "incentive_apr_pct": 22.900897646345385,
       "valid_campaign_count": 1,
       "reward_tokens": [
         "WMON"
@@ -35,7 +35,7 @@
         "MON",
         "USDC"
       ],
-      "score": 11.371135,
+      "score": 10.743855,
       "reward_policy": {
         "out_of_range_incentivized": false,
         "fee_weight_min": 5000,
@@ -60,29 +60,29 @@
     "best": null,
     "fee_leader": {
       "platform": "Meteora",
-      "name": "SOLC-SOL",
-      "address": "DoDVVWc1V2DfimaYzFwrVcRpixrACC17zC2XzUEsvfJN",
+      "name": "OPENAI-USDC",
+      "address": "4HTy7aTjPm5PTSEws2yWRDPX6gjWM6sC2dV5mv9u8JsH",
       "token_mints": [
-        "9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC",
-        "So11111111111111111111111111111111111111112"
+        "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "SOLC",
-        "SOL"
+        "OPENAI",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 1636735.4375433517,
-      "token_y_market_cap_usd": 34747510504.3286,
-      "min_token_market_cap_usd": 1636735.4375433517,
-      "tvl_usd": 112880.45908775277,
-      "fee_24h_usd": 12968.601767269818,
-      "fee_30m_usd": 273.09623111932007,
-      "fee_1h_usd": 317.13711293301174,
-      "fee_4h_usd": 808.7482506139894,
-      "volume_24h_usd": 551365.6501815605,
-      "pool_age_days": 2.6,
-      "pool_base_fee_pct": 2,
+      "token_x_market_cap_usd": 2735756.5920503344,
+      "token_y_market_cap_usd": 8001694903.038688,
+      "min_token_market_cap_usd": 2735756.5920503344,
+      "tvl_usd": 191004.9822609468,
+      "fee_24h_usd": 35440.05177553271,
+      "fee_30m_usd": 68.07487584687769,
+      "fee_1h_usd": 495.0104421962873,
+      "fee_4h_usd": 34428.63415106188,
+      "volume_24h_usd": 2911829.0124655548,
+      "pool_age_days": 461.5,
+      "pool_base_fee_pct": 0.75,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 12968.601767269818,
+      "ranking_value_usd": 35440.05177553271,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -95,29 +95,29 @@
     },
     "research_leader": {
       "platform": "Meteora",
-      "name": "SOLC-SOL",
-      "address": "DoDVVWc1V2DfimaYzFwrVcRpixrACC17zC2XzUEsvfJN",
+      "name": "OPENAI-USDC",
+      "address": "4HTy7aTjPm5PTSEws2yWRDPX6gjWM6sC2dV5mv9u8JsH",
       "token_mints": [
-        "9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC",
-        "So11111111111111111111111111111111111111112"
+        "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "SOLC",
-        "SOL"
+        "OPENAI",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 1636735.4375433517,
-      "token_y_market_cap_usd": 34747510504.3286,
-      "min_token_market_cap_usd": 1636735.4375433517,
-      "tvl_usd": 112880.45908775277,
-      "fee_24h_usd": 12968.601767269818,
-      "fee_30m_usd": 273.09623111932007,
-      "fee_1h_usd": 317.13711293301174,
-      "fee_4h_usd": 808.7482506139894,
-      "volume_24h_usd": 551365.6501815605,
-      "pool_age_days": 2.6,
-      "pool_base_fee_pct": 2,
+      "token_x_market_cap_usd": 2735756.5920503344,
+      "token_y_market_cap_usd": 8001694903.038688,
+      "min_token_market_cap_usd": 2735756.5920503344,
+      "tvl_usd": 191004.9822609468,
+      "fee_24h_usd": 35440.05177553271,
+      "fee_30m_usd": 68.07487584687769,
+      "fee_1h_usd": 495.0104421962873,
+      "fee_4h_usd": 34428.63415106188,
+      "volume_24h_usd": 2911829.0124655548,
+      "pool_age_days": 461.5,
+      "pool_base_fee_pct": 0.75,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 12968.601767269818,
+      "ranking_value_usd": 35440.05177553271,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -132,8 +132,8 @@
     "min_tvl_usd": 100000,
     "min_token_market_cap_usd": 500000,
     "token_market_cap_rule": "BOTH_TOKENS",
-    "sampled": 136,
-    "api_total_after_tvl_filter": 136,
+    "sampled": 139,
+    "api_total_after_tvl_filter": 139,
     "pages": 1,
     "page_size": 200,
     "max_pages": 12,
