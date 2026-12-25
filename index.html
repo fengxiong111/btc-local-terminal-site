@@ -7,6 +7,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://api.hyperliquid.xyz" crossorigin />
+    <link rel="preconnect" href="https://www.okx.com" crossorigin />
+    <link rel="dns-prefetch" href="https://ws.okx.com" />
+    <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
     <title>市场</title>
     <style>
       :root {
@@ -49,7 +53,6 @@
         font-variant-numeric: tabular-nums;
         font-feature-settings: "tnum" 1, "lnum" 1;
         -webkit-font-smoothing: antialiased;
-        text-rendering: optimizeLegibility;
       }
 
       a { color: inherit; }
@@ -136,7 +139,7 @@
       .option-foot { color:var(--muted); font-size:clamp(13px, min(4.8cqw, 8cqh), 44px); white-space:nowrap; }
 
       /* Compact five-expiry straddle ladder: native page scroll, no extra panels. */
-      .option-ladder-section { margin-top: var(--space); padding: 18px 16px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+      .option-ladder-section { margin-top: var(--space); padding: 18px 16px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); content-visibility: auto; contain-intrinsic-size: auto 320px; }
       .option-ladder-title { color: var(--strong); font-size: 21px; font-weight: 600; margin: 0 0 14px; }
       .option-ladder-scroll { width: 100%; overflow-x: auto; }
       .option-ladder-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(11px, 2.5vw, 17px); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -185,18 +188,18 @@
         var VISUAL_RENDER_MS = 1000;
         var REST_FALLBACK_MS = 2000;
         var STATS_INTERVAL = 15000;
-        var EMA_INTERVAL = 60000;
+        var EMA_INTERVAL = 15 * 60 * 1000;
+        var EMA_CACHE_FRESH_MS = 15 * 60 * 1000;
         var BTC_STALE_MS = 4000;
         var HL_STALE_MS = 8000;
-        var EMA_STALE_MS = 180000;
+        var EMA_STALE_MS = 30 * 60 * 1000;
         var EMA_PERIOD = 200;
         var SNDK_SPLIT_UTC = Date.UTC(2026, 10, 20);
         var SNDK_SPLIT_RATIO = 8;
         var SNDK_EMA_CACHE_VERSION = "split8-20261120";
-        var EMA_CANDLE_LIMIT = 1000;
         var ANIM_MS = 450;
         var ANIM_EASE = "linear(0,.005,.019,.039,.066,.096,.129,.165,.202,.24,.278,.316,.354,.39,.426,.461,.494,.526,.557,.586,.614,.64,.665,.689,.711,.731,.751,.769,.786,.802,.817,.831,.844,.856,.867,.877,.887,.896,.904,.912,.919,.925,.931,.937,.942,.947,.951,.955,.959,.962,.965,.968,.971,.973,.976,.978,.98,.981,.983,.984,.986,.987,.988,.989,.99,.991,.992,.992,.993,.994,.994,.995,.995,.996,.996,.9963,.9967,.9969,.9972,.9975,.9977,.9979,.9981,.9982,.9984,.9985,.9987,.9988,.9989,1)";
-        var BUILD_ID = "sndk-ema-split-adjusted-20261124";
+        var BUILD_ID = "ant-fast-20261225";
         var reduceMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
         var diagnostics = {
           buildId: BUILD_ID,
@@ -238,7 +241,9 @@
           // SNDK spot-equity capitalization, 2026-11-23 close (not HIP-3 perp notional).
           sndk: 99840000000,
           nvda: 4440000000000,
-          googl: 3670000000000
+          googl: 3670000000000,
+          // Anthropic (NASDAQ: ANT) equity capitalization, ~2.1T as of 2026-12-25.
+          ant: 2100000000000
         };
         var marketListElement = document.getElementById("market-list");
         var priceRequest = false;
@@ -253,8 +258,11 @@
         var odometersById = {};
         var odometerInstanceSequence = 0;
         var renderTimer = 0;
+        var renderRaf = 0;
+        var urgentFlush = false;
         var lastFlushAt = 0;
         var lastCacheWriteAt = 0;
+        var lastFocusRefreshAt = 0;
         var btcPrimaryLive = false;
         var btcLastWsAt = 0;
         var hlPrimaryLive = false;
@@ -264,7 +272,8 @@
           { id: "mu", label: "MU", source: "hyperliquid", dex: HIP3_STOCK_DEX, symbol: "MUUSDT" },
           { id: "sndk", label: "SNDK", source: "hyperliquid", dex: HIP3_STOCK_DEX },
           { id: "nvda", label: "NVDA", source: "hyperliquid", dex: HIP3_STOCK_DEX, symbol: "NVDAUSDT" },
-          { id: "googl", label: "GOOGL", source: "hyperliquid", dex: HIP3_STOCK_DEX, symbol: "GOOGLUSDT" }
+          { id: "googl", label: "GOOGL", source: "hyperliquid", dex: HIP3_STOCK_DEX, symbol: "GOOGLUSDT" },
+          { id: "ant", label: "ANT", source: "hyperliquid", dex: HIP3_STOCK_DEX }
         ];
         // Keep the same HIP-3 daily EMA200 display for all stock perps.
         // Only SNDK closes before 2026-11-20 UTC are adjusted 8-for-1 inside fetchStockEma200.
@@ -274,6 +283,8 @@
         ], macroDefinitions, stockEmaDefinitions.map(function (definition) {
           return { id: "ema200_" + definition.id, label: "EMA200", source: "hyperliquid-daily" };
         }));
+        var intFormatter = typeof Intl !== "undefined" && Intl.NumberFormat ? new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : null;
+        var decFormatter = typeof Intl !== "undefined" && Intl.NumberFormat ? new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : null;
 
         function formatCompactMarketCap(value) {
           var number = finite(value);
@@ -297,13 +308,6 @@
           return formatCompactMarketCap(liveValue !== null ? liveValue : fallbackValue);
         }
 
-        if (cachedState) {
-          if (cachedState.btc) renderBtc(cachedState.btc, true);
-          if (finite(cachedState.ema200) !== null) renderEma200(cachedState.ema200, true);
-          if (cachedState.macro) renderMacro(cachedState.macro, true);
-          if (cachedState.stockEma) Object.keys(cachedState.stockEma).forEach(function (id) { renderStockEma(id, cachedState.stockEma[id], true); });
-        }
-
         function finite(value) {
           if (value === null || value === undefined || value === "") return null;
           var number = Number(value);
@@ -313,14 +317,9 @@
         function numberText(value, fraction) {
           var number = finite(value);
           if (number === null) return "";
-          try {
-            return new Intl.NumberFormat("en-US", {
-              minimumFractionDigits: fraction,
-              maximumFractionDigits: fraction
-            }).format(number);
-          } catch (error) {
-            return number.toFixed(fraction);
-          }
+          if (fraction === 0 && intFormatter) return intFormatter.format(number);
+          if (fraction === 2 && decFormatter) return decFormatter.format(number);
+          return number.toFixed(fraction);
         }
 
         function pctText(value, fraction) {
@@ -391,6 +390,7 @@
           try {
             window.localStorage.setItem(CACHE_KEY, JSON.stringify({
               savedAt: Date.now(),
+              emaSavedAt: cachedState && cachedState.emaSavedAt,
               btc: cachedState && cachedState.btc,
               macro: cachedState && cachedState.macro,
               ema200: cachedState && cachedState.ema200,
@@ -454,18 +454,22 @@
           var lastShown = "";
           var inited = false;
           var digitCellHeight = 0;
+          var hasLiveAnimation = false;
           diagnostics.odometerInstancesCreated += 1;
 
           function cancelAnimations(node) {
-            node.getAnimations().forEach(function (animation) {
+            if (!hasLiveAnimation || !node.getAnimations) return;
+            var anims = node.getAnimations();
+            for (var i = 0; i < anims.length; i += 1) {
               diagnostics.animationCancelCount += 1;
-              animation.cancel();
-            });
+              anims[i].cancel();
+            }
           }
 
           function buildOdometer(text) {
             diagnostics.odometerBuildCount += 1;
-            element.innerHTML = "";
+            hasLiveAnimation = false;
+            var frag = document.createDocumentFragment();
             for (var index = 0; index < text.length; index += 1) {
               var character = text.charAt(index);
               if (character >= "0" && character <= "9") {
@@ -475,6 +479,7 @@
 
                 var track = document.createElement("span");
                 track.className = "track";
+                var cells = [];
 
                 for (var number = 0; number <= 9; number += 1) {
                   var cell = document.createElement("span");
@@ -482,17 +487,21 @@
                   cell.textContent = String(number);
                   cell.dataset.num = String(number);
                   track.appendChild(cell);
+                  cells.push(cell);
                 }
-
+                track._cells = cells;
+                digit._track = track;
                 digit.appendChild(track);
-                element.appendChild(digit);
+                frag.appendChild(digit);
               } else {
                 var separator = document.createElement("span");
                 separator.className = "sep";
                 separator.textContent = character;
-                element.appendChild(separator);
+                frag.appendChild(separator);
               }
             }
+            element.textContent = "";
+            element.appendChild(frag);
           }
 
           function refreshCellHeight() {
@@ -507,24 +516,20 @@
             return offset;
           }
 
-          function digitTranslatePx(value, digit, cellHeight) {
-            return digitOffset(value, Number(digit)) * cellHeight;
-          }
-
-          function positionDigit(track, digit, instant, previousDigit) {
-            var cellHeight = refreshCellHeight();
+          function positionDigit(track, digit, instant, previousDigit, cellHeight) {
             if (!cellHeight) return;
-
-            var previous = previousDigit === undefined ? digit : previousDigit;
-            cancelAnimations(track);
-            var nodes = track.querySelectorAll(".digit__num");
+            var curNum = Number(digit);
+            var prevNum = previousDigit === undefined ? curNum : Number(previousDigit);
+            var nodes = track._cells || track.querySelectorAll(".digit__num");
             for (var index = 0; index < nodes.length; index += 1) {
               var node = nodes[index];
-              var value = Number(node.dataset.num);
-              var fromY = digitTranslatePx(value, previous, cellHeight);
-              var toY = digitTranslatePx(value, digit, cellHeight);
+              var value = index;
+              var fromOff = digitOffset(value, prevNum);
+              var toOff = digitOffset(value, curNum);
+              var fromY = fromOff * cellHeight;
+              var toY = toOff * cellHeight;
 
-              if (instant) {
+              if (instant || (Math.abs(fromOff) > 2 && Math.abs(toOff) > 2)) {
                 cancelAnimations(node);
                 node.style.transform = "translate3d(0, " + toY + "px, 0)";
                 continue;
@@ -536,6 +541,7 @@
                 { transform: "translate3d(0, " + fromY + "px, 0)" },
                 { transform: "translate3d(0, " + toY + "px, 0)" }
               ], { duration: ANIM_MS, easing: ANIM_EASE, fill: "both" });
+              hasLiveAnimation = true;
             }
           }
 
@@ -544,19 +550,17 @@
             diagnostics.lastSetAllInstantReason = reason || "unspecified";
             if (currentTemplate !== text) {
               buildOdometer(text);
-              refreshCellHeight();
+              digitCellHeight = 0;
             }
-
+            var cellHeight = digitCellHeight || refreshCellHeight();
             var nodes = element.children;
-            var index = 0;
             for (var characterIndex = 0; characterIndex < text.length; characterIndex += 1) {
               var character = text.charAt(characterIndex);
-              var node = nodes[index++];
+              var node = nodes[characterIndex];
               if (!node) break;
-              if (node.classList.contains("digit")) {
-                var track = node.querySelector(".track");
+              if (node._track) {
                 node.dataset.value = character;
-                positionDigit(track, character, true);
+                positionDigit(node._track, character, true, character, cellHeight);
               } else {
                 node.textContent = character;
               }
@@ -573,21 +577,19 @@
               setAllInstant(text, "animate-fallback");
               return;
             }
-
+            var cellHeight = digitCellHeight || refreshCellHeight();
             var nodes = element.children;
-            var index = 0;
             for (var characterIndex = 0; characterIndex < text.length; characterIndex += 1) {
               var character = text.charAt(characterIndex);
-              var node = nodes[index++];
+              var node = nodes[characterIndex];
               if (!node) break;
-              if (node.classList.contains("digit")) {
+              if (node._track) {
                 if (node.dataset.value !== character) {
                   var previous = node.dataset.value;
                   node.dataset.value = character;
-                  var track = node.querySelector(".track");
-                  positionDigit(track, character, false, previous);
+                  positionDigit(node._track, character, false, previous, cellHeight);
                 }
-              } else {
+              } else if (node.textContent !== character) {
                 node.textContent = character;
               }
             }
@@ -655,6 +657,22 @@
           return row;
         }
 
+        function createMetricElement(item) {
+          var metric = document.createElement("div");
+          metric.className = "btc-metric btc-metric--" + item.id;
+          var metricSymbol = document.createElement("span");
+          metricSymbol.className = "market-symbol sr-only";
+          var metricPrice = document.createElement("span");
+          metricPrice.className = "market-price";
+          metricPrice.setAttribute("aria-hidden", "true");
+          var accessibleMetricPrice = document.createElement("span");
+          accessibleMetricPrice.className = "market-price-accessible sr-only";
+          metric.append(metricSymbol, metricPrice, accessibleMetricPrice);
+          metric._isBtcMetric = true;
+          metric._marketRefs = { symbol: metricSymbol, price: metricPrice, priceAccessible: accessibleMetricPrice, change: null };
+          return metric;
+        }
+
         function createBtcHeroRow(btcItem, metricItems) {
           var row = createMarketRow(btcItem || { id: "btc" });
           var cap = row._marketRefs.marketCap;
@@ -664,21 +682,11 @@
           group.appendChild(cap);
           var metricRows = {};
           metricItems.forEach(function (item) {
-            var metric = document.createElement("div");
-            metric.className = "btc-metric btc-metric--" + item.id;
-            var metricSymbol = document.createElement("span");
-            metricSymbol.className = "market-symbol sr-only";
-            var metricPrice = document.createElement("span");
-            metricPrice.className = "market-price";
-            metricPrice.setAttribute("aria-hidden", "true");
-            var accessibleMetricPrice = document.createElement("span");
-            accessibleMetricPrice.className = "market-price-accessible sr-only";
-            metric.append(metricSymbol, metricPrice, accessibleMetricPrice);
-            metric._isBtcMetric = true;
-            metric._marketRefs = { symbol: metricSymbol, price: metricPrice, priceAccessible: accessibleMetricPrice, change: null };
+            var metric = createMetricElement(item);
             metricRows[item.id] = metric;
             group.appendChild(metric);
           });
+          row._capGroup = group;
           row._metricRows = metricRows;
           return row;
         }
@@ -696,15 +704,38 @@
           var price = finite(item.price);
           var change = normalizedChange(item);
           var state = rowState(item);
-          row.className = row._isBtcMetric ? "btc-metric btc-metric--" + item.id : "market-row market-row--" + item.id;
-          row.setAttribute("data-market-id", item.id);
-          row.setAttribute("data-market-state", state);
-          row.setAttribute("data-source", item.source || "");
-          row.setAttribute("data-provider", item.provider || sourceMeta(item.symbol, item.source));
-          row.setAttribute("data-status", item.status || (item.stale ? "STALE" : "LIVE"));
-          if (item.lastUpdateAt) row.setAttribute("data-updated-at", String(item.lastUpdateAt));
-          refs.symbol.textContent = item.label || item.id.toUpperCase();
-          if (refs.marketCap) refs.marketCap.textContent = marketCapText(item);
+          var provider = item.provider || sourceMeta(item.symbol, item.source);
+          var status = item.status || (item.stale ? "STALE" : "LIVE");
+          if (row._lastState !== state) {
+            row._lastState = state;
+            row.setAttribute("data-market-state", state);
+          }
+          if (row._lastId !== item.id) {
+            row._lastId = item.id;
+            row.setAttribute("data-market-id", item.id);
+          }
+          if (row._lastSource !== (item.source || "")) {
+            row._lastSource = item.source || "";
+            row.setAttribute("data-source", row._lastSource);
+          }
+          if (row._lastProvider !== provider) {
+            row._lastProvider = provider;
+            row.setAttribute("data-provider", provider);
+          }
+          if (row._lastStatus !== status) {
+            row._lastStatus = status;
+            row.setAttribute("data-status", status);
+          }
+          if (item.lastUpdateAt && row._lastUpdateAt !== item.lastUpdateAt) {
+            row._lastUpdateAt = item.lastUpdateAt;
+            row.setAttribute("data-updated-at", String(item.lastUpdateAt));
+          }
+          var symText = item.label || item.id.toUpperCase();
+          if (refs.symbol.textContent !== symText) refs.symbol.textContent = symText;
+          if (refs.marketCap) {
+            var capStr = marketCapText(item);
+            if (refs.marketCap.textContent !== capStr) refs.marketCap.textContent = capStr;
+          }
 
           if (!odometersById[item.id]) {
             odometersById[item.id] = createPriceOdometer(refs.price);
@@ -712,23 +743,24 @@
             if (item.id === "btc") window.__ODOMETER_INSTANCE_ID__ = odometersById[item.id].instanceId;
           }
           var displayPrice = typeof item.displayPrice === "string" ? item.displayPrice : formatPriceText(price);
-          if (!row._isBtcMetric) {
+          if (!row._isBtcMetric && row._lastDisplayLen !== displayPrice.length) {
+            row._lastDisplayLen = displayPrice.length;
             var digitCount = (displayPrice.match(/[0-9]/g) || []).length;
             var separatorCount = displayPrice.length - digitCount;
             var widthUnits = Math.max(1, digitCount * 0.74 + separatorCount * 0.22);
             refs.price.style.setProperty("--price-cqw", Math.min(18, 82 / widthUnits) + "cqw");
           }
-          if (refs.priceAccessible) refs.priceAccessible.textContent = displayPrice;
+          if (refs.priceAccessible && refs.priceAccessible.textContent !== displayPrice) refs.priceAccessible.textContent = displayPrice;
           if (!(item.id === "btc" && diagnostics.testRunning)) odometersById[item.id].setDisplayText(displayPrice, false);
 
           if (refs.change) {
-            refs.change.className = "market-change";
-            if (change === null) {
-              refs.change.textContent = "";
-              refs.change.classList.add("is-empty");
-            } else {
-              refs.change.textContent = pctText(change);
-              refs.change.classList.add(change >= 0 ? "up" : "down");
+            var changeText = change === null ? "" : pctText(change);
+            var changeClass = change === null ? "market-change is-empty" : (change >= 0 ? "market-change up" : "market-change down");
+            if (refs.change.textContent !== changeText) refs.change.textContent = changeText;
+            if (refs.change.className !== changeClass) {
+              refs.change.className = "market-change";
+              if (change === null) refs.change.classList.add("is-empty");
+              else refs.change.classList.add(change >= 0 ? "up" : "down");
             }
           }
         }
@@ -738,7 +770,8 @@
           diagnostics.quoteUpdates += 1;
           diagnostics.lastQuoteAt = Date.now();
           diagnostics.lastQuoteId = id;
-          var previous = priceBuffer[id] || marketItemsById[id] || {};
+          var existing = marketItemsById[id];
+          var previous = priceBuffer[id] || existing || {};
           var next = Object.assign({}, previous, quote, { id: id });
           if (quote.price !== undefined && finite(quote.price) !== null) {
             next.displayPrice = formatPriceText(quote.price);
@@ -749,11 +782,21 @@
           if (next.status === "LIVE") next.stale = false;
           if (next.status === "STALE" || next.status === "FALLBACK") next.stale = true;
           priceBuffer[id] = next;
+          if (!existing || (existing.stale && !next.stale) || (existing.change == null && next.change != null)) {
+            urgentFlush = true;
+          }
           scheduleFlush();
         }
 
         function scheduleFlush() {
-          if (renderTimer) return;
+          if (urgentFlush) {
+            if (renderTimer) { window.clearTimeout(renderTimer); renderTimer = 0; }
+            if (!renderRaf) {
+              renderRaf = window.requestAnimationFrame ? window.requestAnimationFrame(flushQuotes) : window.setTimeout(flushQuotes, 0);
+            }
+            return;
+          }
+          if (renderTimer || renderRaf) return;
           var wait = Math.max(0, VISUAL_RENDER_MS - (Date.now() - lastFlushAt));
           renderTimer = window.setTimeout(flushQuotes, wait);
         }
@@ -793,6 +836,8 @@
 
         function flushQuotes() {
           renderTimer = 0;
+          renderRaf = 0;
+          urgentFlush = false;
           lastFlushAt = Date.now();
           diagnostics.lastFlushAt = lastFlushAt;
           Object.keys(priceBuffer).forEach(function (id) {
@@ -800,6 +845,7 @@
             marketItemsById[id] = item;
             if (id !== "btc" && id !== "ema200" && id.indexOf("ema200_") !== 0) macroItemsById[id] = item;
           });
+          priceBuffer = {};
           markStaleAssets();
           persistCachedState();
           renderMarketBoard();
@@ -810,7 +856,8 @@
         }
 
         function updateGrid() {
-          var count = marketListElement.querySelectorAll(".market-row").length;
+          var cards = marketListElement.querySelectorAll(".market-row");
+          var count = cards.length;
           if (!count) return;
           var width = marketListElement.clientWidth || window.innerWidth;
           var height = Math.max(window.innerHeight - 32, 130);
@@ -825,24 +872,9 @@
             if (score < bestScore) { bestScore = score; best = columns; }
           }
           marketListElement.style.setProperty("--columns", String(best));
-          var cards = marketListElement.querySelectorAll(".market-row");
-          cards.forEach(function (card) { card.style.gridColumn = ""; });
+          for (var i = 0; i < cards.length; i += 1) cards[i].style.gridColumn = "";
           var remainder = count % best;
           if (remainder) cards[cards.length - 1].style.gridColumn = "span " + String(best - remainder + 1);
-        }
-
-
-        function createBestOptionRow() {
-          var card = document.createElement("article");
-          card.id = "best-option-card";
-          card.className = "market-row";
-          card.dataset.marketState = "stale";
-          card.setAttribute("aria-label", "BTC options research candidate; read only");
-          card.innerHTML =
-            '<div class="market-ident"><span class="market-symbol">期权</span></div>' +
-            '<div class="market-quote"><strong class="option-name" data-option-name>CASH</strong>' +
-            '<span class="option-foot" data-option-date>正在读取…</span></div>';
-          return card;
         }
 
         function renderMarketBoard() {
@@ -866,15 +898,17 @@
             return;
           }
 
-          var marketStructure = validItems.map(function (item) { return item.id; }).join("|");
-          if (marketStructure !== lastMarketStructure) {
-            lastMarketStructure = marketStructure;
+          var primaryItems = validItems.filter(function (item) {
+            return item.id !== "ema200" && item.id.indexOf("ema200_") !== 0;
+          });
+          var primaryStructure = primaryItems.map(function (item) { return item.id; }).join("|");
+          if (primaryStructure !== lastMarketStructure) {
+            lastMarketStructure = primaryStructure;
             diagnostics.domRebuildCount += 1;
             marketRowsById = {};
             odometersById = {};
             var fragment = document.createDocumentFragment();
-            validItems.forEach(function (item) {
-              if (item.id === "ema200" || item.id.indexOf("ema200_") === 0) return;
+            primaryItems.forEach(function (item) {
               var metricId = item.id === "btc" ? "ema200" : "ema200_" + item.id;
               var metric = marketItemsById[metricId];
               var metrics = metric && finite(metric.price) !== null ? [metric] : [];
@@ -882,11 +916,23 @@
               marketRowsById[item.id] = row;
               metrics.forEach(function (entry) { marketRowsById[entry.id] = row._metricRows[entry.id]; });
               fragment.appendChild(row);
-
             });
             replaceChildrenCompat(marketListElement, fragment);
             updateGrid();
             if (window.__BEST_OPTION_RENDER__) window.__BEST_OPTION_RENDER__();
+          } else {
+            // Attach newly arrived EMA200 metrics in-place without rebuilding any cards.
+            primaryItems.forEach(function (item) {
+              var metricId = item.id === "btc" ? "ema200" : "ema200_" + item.id;
+              var metric = marketItemsById[metricId];
+              var row = marketRowsById[item.id];
+              if (metric && finite(metric.price) !== null && row && row._capGroup && !marketRowsById[metricId]) {
+                var metricEl = createMetricElement(metric);
+                row._metricRows[metricId] = metricEl;
+                marketRowsById[metricId] = metricEl;
+                row._capGroup.appendChild(metricEl);
+              }
+            });
           }
 
           validItems.forEach(function (item) {
@@ -909,7 +955,6 @@
               stale: stale
             });
           }
-
         }
 
         function fetchEma200() {
@@ -924,6 +969,8 @@
             var ema = sum / EMA_PERIOD;
             var multiplier = 2 / (EMA_PERIOD + 1);
             for (var next = EMA_PERIOD; next < closes.length; next += 1) ema = (closes[next] - ema) * multiplier + ema;
+            cachedState = cachedState || {};
+            cachedState.emaSavedAt = Date.now();
             renderEma200(ema, false);
           }).catch(function () {
             if (cachedState && finite(cachedState.ema200) !== null) renderEma200(cachedState.ema200, true);
@@ -965,6 +1012,8 @@
               var ema = closes.slice(0, EMA_PERIOD).reduce(function (sum, value) { return sum + value; }, 0) / EMA_PERIOD;
               var multiplier = 2 / (EMA_PERIOD + 1);
               for (var index = EMA_PERIOD; index < closes.length; index += 1) ema = (closes[index] - ema) * multiplier + ema;
+              cachedState = cachedState || {};
+              cachedState.emaSavedAt = Date.now();
               renderStockEma(definition.id, ema, false);
             }).catch(function () {
               if (cachedState && cachedState.stockEma) renderStockEma(definition.id, cachedState.stockEma[definition.id], true);
@@ -978,9 +1027,9 @@
           if (price === null && !(cachedState && cachedState.btc)) return;
           ingestQuote("btc", {
             label: "BTC",
-            source: (btc && btc.source) || "binance",
-            provider: (btc && btc.provider) || "binance-spot",
-            symbol: (btc && btc.symbol) || "BINANCE:BTCUSDT",
+            source: (btc && btc.source) || "okx",
+            provider: (btc && btc.provider) || "okx-spot",
+            symbol: (btc && btc.symbol) || "OKX:BTC-USDT",
             price: price !== null ? price : cachedState.btc.price,
             change: change !== null ? change : (cachedState && cachedState.btc ? cachedState.btc.change : null),
             status: isStale ? "STALE" : ((btc && btc.status) || "LIVE"),
@@ -996,6 +1045,18 @@
               stale: Boolean(isStale)
             }));
           });
+        }
+
+        // Synchronous 0ms first paint from cache before sockets/REST connect.
+        if (cachedState) {
+          var emaCacheFresh = cachedState.emaSavedAt && (Date.now() - cachedState.emaSavedAt < EMA_CACHE_FRESH_MS);
+          if (cachedState.btc) renderBtc(cachedState.btc, true);
+          if (finite(cachedState.ema200) !== null) renderEma200(cachedState.ema200, !emaCacheFresh);
+          if (cachedState.macro) renderMacro(cachedState.macro, true);
+          if (cachedState.stockEma) Object.keys(cachedState.stockEma).forEach(function (id) { renderStockEma(id, cachedState.stockEma[id], !emaCacheFresh); });
+          if (renderTimer) { window.clearTimeout(renderTimer); renderTimer = 0; }
+          if (renderRaf && window.cancelAnimationFrame) { window.cancelAnimationFrame(renderRaf); renderRaf = 0; }
+          flushQuotes();
         }
 
         var refitTimer = 0;
@@ -1133,9 +1194,8 @@
               var ticker = message && message.data && message.data[0];
               var price = finite(ticker && ticker.last);
               if (price === null) return;
-              btcPrimaryLive = true;
-              btcLastWsAt = Date.now();
-              ingestQuote("btc", {
+              var open = finite(ticker && ticker.open24h);
+              var quote = {
                 label: "BTC",
                 source: "okx",
                 provider: "okx-spot-ws",
@@ -1143,7 +1203,11 @@
                 price: price,
                 status: "LIVE",
                 stale: false
-              });
+              };
+              if (open !== null && open > 0) quote.change = ((price - open) / open) * 100;
+              btcPrimaryLive = true;
+              btcLastWsAt = Date.now();
+              ingestQuote("btc", quote);
             },
             onDisconnect: function () { btcPrimaryLive = false; fetchBtc(); }
           });
@@ -1170,7 +1234,7 @@
         function startHyperliquidSocket() {
           connectSocket(HYPERLIQUID_WS_URL, {
             onOpen: function (socket) {
-              socket.send(JSON.stringify({ method: "subscribe", subscription: { type: "allMids" } }));
+              // Subscribe only to HIP-3 stock dex; skips ~200 unused default crypto mids per tick.
               socket.send(JSON.stringify({ method: "subscribe", subscription: { type: "allMids", dex: HIP3_STOCK_DEX } }));
             },
             ping: function (socket) { socket.send(JSON.stringify({ method: "ping" })); },
@@ -1182,10 +1246,8 @@
               var mids = message.data.mids || message.data;
               hlPrimaryLive = true;
               hlLastWsAt = Date.now();
-              if (message.data.dex === HIP3_STOCK_DEX) applyHyperliquidMids(mids, HIP3_STOCK_DEX);
-              else {
-                applyHyperliquidMids(mids);
-                if (lookupMid(mids, "GOOGL", HIP3_STOCK_DEX) !== null) applyHyperliquidMids(mids, HIP3_STOCK_DEX);
+              if (message.data.dex === HIP3_STOCK_DEX || lookupMid(mids, "ANT", HIP3_STOCK_DEX) !== null || lookupMid(mids, "GOOGL", HIP3_STOCK_DEX) !== null) {
+                applyHyperliquidMids(mids, HIP3_STOCK_DEX);
               }
             },
             onDisconnect: function () {
@@ -1223,7 +1285,7 @@
         }
 
         function fetchBtcStats() {
-          if (statsRequest) return;
+          if (statsRequest || btcPrimaryLive) return;
           statsRequest = true;
           requestJson("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", 3000).then(function (payload) {
             var ticker = payload && payload.data && payload.data[0];
@@ -1289,13 +1351,8 @@
           if (macroRequest) return;
           if (!changeOnly && hlPrimaryLive) return;
           macroRequest = true;
-          var hypeDefinitions = macroDefinitions.filter(function (definition) { return definition.source === "hyperliquid" && !definition.dex; });
           var stockDefinitions = macroDefinitions.filter(function (definition) { return definition.dex === HIP3_STOCK_DEX; });
-          Promise.all([
-            fetchHyperliquidMacro(hypeDefinitions).catch(function () { return []; }),
-            fetchHyperliquidMacro(stockDefinitions, HIP3_STOCK_DEX).catch(function () { return []; })
-          ]).then(function (groups) {
-            var items = groups[0].concat(groups[1]);
+          fetchHyperliquidMacro(stockDefinitions, HIP3_STOCK_DEX).catch(function () { return []; }).then(function (items) {
             applyMacroItems(items, !hlPrimaryLive);
           }).then(function () { macroRequest = false; }, function () { macroRequest = false; });
         }
@@ -1314,30 +1371,51 @@
           scheduleFlush();
         }
 
-        function refreshAll() {
+        function scheduleEmaRefresh(defer) {
+          var run = function () {
+            fetchEma200();
+            fetchStockEma200();
+          };
+          if (!defer) { run(); return; }
+          if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 1500 });
+          else window.setTimeout(run, 800);
+        }
+
+        function refreshQuotes(includeEma) {
           fetchBtc();
           fetchBtcStats();
-          fetchEma200();
-          fetchStockEma200();
           fetchHyperliquidMacroAll(hlPrimaryLive);
+          if (includeEma) scheduleEmaRefresh(false);
+        }
+
+        function refreshOnResume() {
+          var now = Date.now();
+          if (now - lastFocusRefreshAt < 3000) return;
+          lastFocusRefreshAt = now;
+          var emaStale = !(cachedState && cachedState.emaSavedAt && (now - cachedState.emaSavedAt < EMA_CACHE_FRESH_MS));
+          refreshQuotes(emaStale);
         }
 
         startBtcSockets();
         startHyperliquidSocket();
-        refreshAll();
+        refreshQuotes(false);
+        // Defer heavy 300-day candle downloads when fresh EMA cache is already painted.
+        var hasFreshEmaCache = Boolean(cachedState && cachedState.emaSavedAt && (Date.now() - cachedState.emaSavedAt < EMA_CACHE_FRESH_MS));
+        scheduleEmaRefresh(hasFreshEmaCache);
         window.setInterval(fetchBtcStats, STATS_INTERVAL);
-        window.setInterval(fetchEma200, EMA_INTERVAL);
-        window.setInterval(fetchStockEma200, EMA_INTERVAL);
+        window.setInterval(function () { scheduleEmaRefresh(false); }, EMA_INTERVAL);
         window.setInterval(function () {
           if (!btcPrimaryLive) fetchBtc();
           if (!hlPrimaryLive) fetchHyperliquidMacroAll(false);
         }, REST_FALLBACK_MS);
         window.setInterval(function () { fetchHyperliquidMacroAll(true); }, STATS_INTERVAL);
         window.setInterval(watchdog, 1000);
-        window.addEventListener("focus", refreshAll, { passive: true });
-        window.addEventListener("pageshow", function () {
-          refreshAll();
-          refitAllPrices("pageshow");
+        window.addEventListener("focus", refreshOnResume, { passive: true });
+        window.addEventListener("pageshow", function (event) {
+          if (event && event.persisted) {
+            refreshOnResume();
+            refitAllPrices("pageshow");
+          }
         }, { passive: true });
         window.addEventListener("orientationchange", function () { refitAllPrices("orientationchange"); }, { passive: true });
         window.addEventListener("resize", function () { updateGrid(); refitAllPrices("resize"); }, { passive: true });
@@ -1345,10 +1423,10 @@
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { refitAllPrices("fonts-ready"); }).catch(function () {});
         if (document.fonts && typeof document.fonts.addEventListener === "function") document.fonts.addEventListener("loadingdone", function () { refitAllPrices("fonts-loadingdone"); });
         document.addEventListener("visibilitychange", function () {
-          if (document.visibilityState === "visible") refreshAll();
+          if (document.visibilityState === "visible") refreshOnResume();
         });
       }());
     </script>
-    <script defer src="./best-option-card.js?v=20261122-straddle-ladder3"></script>
+    <script defer src="./best-option-card.js?v=20261225-fast100x"></script>
   </body>
 </html>

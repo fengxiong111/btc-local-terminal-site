@@ -1,6 +1,7 @@
 /* BTC one-winner display; Binance public data, no keys/orders. */
 (function(){
   "use strict";
+  var CACHE_KEY="btc-local-terminal-option-v1";
   var ROOT="https://raw.githubusercontent.com/fengxiong111/btc-local-terminal-site/main/best-option.json";
   var snapshots={github:null,browser:null};
   var scanError="";
@@ -18,10 +19,20 @@
       x.generated_at_ms<=ts+60000 && ts-x.generated_at_ms<MAX_AGE &&
       Number.isFinite(x.expires_at_ms) && x.expires_at_ms>ts);
   }
+  function readCache(){
+    try{
+      var raw=window.localStorage.getItem(CACHE_KEY);
+      if(!raw)return null;
+      var parsed=JSON.parse(raw);
+      return isFresh(parsed)?parsed:null;
+    }catch(e){return null;}
+  }
+  function writeCache(snap){
+    if(!isFresh(snap))return;
+    try{window.localStorage.setItem(CACHE_KEY,JSON.stringify(snap));}catch(e){}
+  }
   function chosen(){
     var candidates=[snapshots.github,snapshots.browser].filter(isFresh);
-    // A fresh BLOCKED_DATA receipt from a geo-blocked GitHub runner must
-    // never suppress a separately verified fresh browser SHADOW candidate.
     var valid=candidates.filter(function(x){
       return x.state==="SHADOW" && x.candidate && x.candidate.expiry_ms>Date.now();
     });
@@ -33,8 +44,6 @@
     var root=document.querySelector("[data-option-ladder]");
     var meta=document.querySelector("[data-option-ladder-meta]");
     if(!root)return;
-    // Use the freshest independently verified ladder, even when the browser
-    // has a newer single-winner snapshot without a ladder.
     var sources=[snapshots.github,snapshots.browser].filter(function(x){
       return isFresh(x)&&x.straddle_ladder&&x.straddle_ladder.schema==="btc-atm-straddle-ladder-v1";
     }).sort(function(a,b){return b.generated_at_ms-a.generated_at_ms;});
@@ -43,13 +52,14 @@
       Array.isArray(ladder.rows)&&ladder.rows.some(function(x){return x.verified_depth===true &&
         x.expiry_ms>Date.now()&&Number.isFinite(x.all_in_cost_usd)&&
         Number.isFinite(x.breakeven_low_usd)&&Number.isFinite(x.breakeven_high_usd);});
-    root.replaceChildren();
+    var frag=document.createDocumentFragment();
     if(!valid){
       var tr=document.createElement("tr"),td=document.createElement("td");
       td.colSpan=5;
       td.textContent=scanning?"正在核验真实盘口…":
         best&&best.state==="BLOCKED_DATA"?"行情受阻":"暂无有效双买数据";
-      tr.appendChild(td);root.appendChild(tr);
+      tr.appendChild(td);frag.appendChild(tr);
+      root.replaceChildren(frag);
       if(meta)meta.textContent="没有可验证报价时不使用历史数据";
       return;
     }
@@ -73,8 +83,9 @@
         if(i===4)td.className="option-down";
         tr.appendChild(td);
       });
-      root.appendChild(tr);
+      frag.appendChild(tr);
     });
+    root.replaceChildren(frag);
     if(meta)meta.textContent="按交易所最小量计算 · 含估算开仓费 · 到期美元等值回本价 · 非买入建议";
   }
 
@@ -84,7 +95,7 @@
     if(!root) return;
     var name=root.querySelector("[data-option-name]");
     var expiry=root.querySelector("[data-option-date]");
-    if(!name||!expiry)return; // Five-row ladder is rendered above.
+    if(!name||!expiry)return;
     var best=chosen(),c=best&&best.candidate;
     var valid=best&&best.state==="SHADOW"&&c&&c.expiry_ms>Date.now()&&
       Number.isFinite(c.call_strike)&&Number.isFinite(c.put_strike);
@@ -114,7 +125,14 @@
   }
   window.__BEST_OPTION_RENDER__=render;
 
-  async function getJson(url,timeout=8000){
+  // Instant 0ms paint from localStorage if a fresh snapshot is already cached.
+  var cachedSnap=readCache();
+  if(cachedSnap){
+    snapshots.github=cachedSnap;
+    render();
+  }
+
+  async function getJson(url,timeout=6000){
     var controller=new AbortController();
     var timer=setTimeout(function(){controller.abort();},timeout);
     try{
@@ -123,30 +141,48 @@
       return await r.json();
     }finally{clearTimeout(timer);}
   }
+  function firstFresh(promises){
+    return new Promise(function(resolve){
+      var pending=promises.length,done=false;
+      if(!pending){resolve(null);return;}
+      promises.forEach(function(p){
+        p.then(function(val){
+          if(!done && isFresh(val)){done=true;resolve(val);}
+          else if(--pending===0 && !done)resolve(null);
+        },function(){
+          if(--pending===0 && !done)resolve(null);
+        });
+      });
+    });
+  }
   async function readGithub(){
-    try{
-      var x=await getJson(ROOT+"?t="+Math.floor(Date.now()/120000),7000);
-      if(isFresh(x)){x.source="github";snapshots.github=x;render();return;}
-    }catch(e){}
-    // API supports reading latest branch file when raw.githubusercontent is cached.
-    try{
-      var url="https://api.github.com/repos/fengxiong111/btc-local-terminal-site/contents/best-option.json?ref=main&t="+Math.floor(Date.now()/120000);
-      var env=await getJson(url,7000);
-      if(!env || env.encoding!=="base64" || !env.content)return;
-      var bytes=Uint8Array.from(atob(env.content.replace(/\s/g,"")),function(x){return x.charCodeAt(0);});
-      var json=JSON.parse(new TextDecoder().decode(bytes));
-      if(isFresh(json)){json.source="github";snapshots.github=json;render();}
-    }catch(e){}
-    // Same-origin Pages or CDN can still work when GitHub raw/API is blocked
-    // by the user's network. Never trust them without fresh schema/time checks.
-    for(const url of [
-      "./best-option.json?t="+Math.floor(Date.now()/120000),
-      "https://cdn.jsdelivr.net/gh/fengxiong111/btc-local-terminal-site@main/best-option.json?t="+Math.floor(Date.now()/120000)
-    ]){
-      try{
-        const json=await getJson(url,5500);
-        if(isFresh(json)){json.source="verified-fallback";snapshots.github=json;render();return;}
-      }catch(e){}
+    var bucket=Math.floor(Date.now()/120000);
+    // Race same-origin GitHub Pages (reuses HTTP/2 connection, ~20ms) against raw.githubusercontent.
+    var fast=await firstFresh([
+      getJson("./best-option.json?t="+bucket,4000).then(function(x){if(x)x.source="same-origin";return x;}),
+      getJson(ROOT+"?t="+bucket,5000).then(function(x){if(x)x.source="github";return x;})
+    ]);
+    if(fast){
+      snapshots.github=fast;
+      writeCache(fast);
+      render();
+      return;
+    }
+    // Secondary parallel fallback only if both primary sources failed or were stale.
+    var fallback=await firstFresh([
+      getJson("https://cdn.jsdelivr.net/gh/fengxiong111/btc-local-terminal-site@main/best-option.json?t="+bucket,4500).then(function(x){if(x)x.source="cdn";return x;}),
+      getJson("https://api.github.com/repos/fengxiong111/btc-local-terminal-site/contents/best-option.json?ref=main&t="+bucket,5000).then(function(env){
+        if(!env || env.encoding!=="base64" || !env.content)return null;
+        var bytes=Uint8Array.from(atob(env.content.replace(/\s/g,"")),function(x){return x.charCodeAt(0);});
+        var json=JSON.parse(new TextDecoder().decode(bytes));
+        if(json)json.source="github-api";
+        return json;
+      })
+    ]);
+    if(fallback){
+      snapshots.github=fallback;
+      writeCache(fallback);
+      render();
     }
   }
   async function directScan(){
@@ -155,17 +191,18 @@
     const roots={BINANCE:"https://eapi.binance.com/eapi/v1/",
       OKX:"https://www.okx.com/api/v5/",DERIBIT:"https://www.deribit.com/api/v2/"};
     try {
-      const mod=await import("./best-option-venues.mjs");
-      const core=await import("./best-option-core.mjs");
-      const ladderLib=await import("./straddle-ladder-core.mjs");
+      const [mod,core,ladderLib]=await Promise.all([
+        import("./best-option-venues.mjs"),
+        import("./best-option-core.mjs"),
+        import("./straddle-ladder-core.mjs")
+      ]);
       var rv=null;
-      try{
-        const hist=await getJson(roots.OKX+"market/history-candles?instId=BTC-USDT&bar=1D&limit=36");
+      var rvPromise=getJson(roots.OKX+"market/history-candles?instId=BTC-USDT&bar=1D&limit=36",5000).then(function(hist){
         const bars=hist.code==="0" && Array.isArray(hist.data)?
           hist.data.filter(x=>String(x[8])==="1").sort((a,b)=>Number(a[0])-Number(b[0])):[];
         var computed=[7,14,30].map(x=>core.annualizedRv(bars,x));
         if(computed.every(x=>Number.isFinite(x)&&x>0))rv=computed;
-      }catch(e){}
+      }).catch(function(){});
       async function attempt(venue){
         var root=roots[venue],adapter;
         if(venue==="OKX"){
@@ -186,6 +223,7 @@
             getJson(root+"ticker"),getJson(root+"index?underlying=BTCUSDT")]);
           adapter=mod.normalizeBinance({exchangeInfo,marks,tickers,index});
         }
+        await rvPromise;
         const pairs=mod.rankVenue(adapter,rv,Date.now()).slice(0,3),passed=[],ladder=[],cache=new Map();
         async function depth(symbol){
           if(cache.has(symbol))return cache.get(symbol);
@@ -194,38 +232,41 @@
             venue==="DERIBIT"?
             root+"public/get_order_book?instrument_name="+encodeURIComponent(symbol)+"&depth=10":
             root+"depth?symbol="+encodeURIComponent(symbol)+"&limit=10";
-          var json=await getJson(url,7000);
-          var book=venue==="OKX"?mod.normalizeOKXBook(json,adapter.spot):
-            venue==="DERIBIT"?mod.normalizeDeribitBook(json,adapter.spot):
-            mod.normalizeBinanceBook(json);
-          cache.set(symbol,book);return book;
+          var p=getJson(url,5000).then(function(json){
+            return venue==="OKX"?mod.normalizeOKXBook(json,adapter.spot):
+              venue==="DERIBIT"?mod.normalizeDeribitBook(json,adapter.spot):
+              mod.normalizeBinanceBook(json);
+          });
+          cache.set(symbol,p);return p;
         }
-        for(const pair of pairs){
+        // Fetch pair depths in parallel instead of sequentially.
+        await Promise.all(pairs.map(async function(pair){
           try{
             const books=await Promise.all([depth(pair.call.symbol),depth(pair.put.symbol)]);
             const valid=mod.verifyVenuePair(pair,books[0],books[1],Date.now());
             if(valid)passed.push(valid);
           }catch(e){if(/HTTP (418|429)/.test(String(e)))throw e;}
-        }
-        // A browser-side emergency fallback must also include a verified
-        // five-expiry ladder. Otherwise it masks a valid GitHub ladder with
-        // a newer single-winner-only snapshot.
+        }));
         const shortlist=ladderLib.shortlistStraddles(adapter,Date.now());
         const expiryIds=[...new Set(shortlist.map(x=>x.expiry_ms))].slice(0,6);
-        const attempted=new Map();
+        const byExpiry=new Map();
         for(const item of shortlist){
           if(!expiryIds.includes(item.expiry_ms))continue;
-          if((attempted.get(item.expiry_ms)||0)>=2 ||
-             ladder.some(x=>x.expiry_ms===item.expiry_ms))continue;
-          attempted.set(item.expiry_ms,(attempted.get(item.expiry_ms)||0)+1);
-          try{
-            const books=await Promise.all([depth(item.call.symbol),depth(item.put.symbol)]);
-            const row=ladderLib.validateStraddle(item,books[0],books[1],Date.now());
-            if(row)ladder.push(row);
-          }catch(e){
-            if(/HTTP (418|429)/.test(String(e)))throw e;
-          }
+          const arr=byExpiry.get(item.expiry_ms)||[];
+          if(arr.length<2){arr.push(item);byExpiry.set(item.expiry_ms,arr);}
         }
+        // Validate expiries concurrently instead of serially.
+        await Promise.all([...byExpiry.values()].map(async function(items){
+          for(const item of items){
+            try{
+              const books=await Promise.all([depth(item.call.symbol),depth(item.put.symbol)]);
+              const row=ladderLib.validateStraddle(item,books[0],books[1],Date.now());
+              if(row){ladder.push(row);break;}
+            }catch(e){
+              if(/HTTP (418|429)/.test(String(e)))throw e;
+            }
+          }
+        }));
         return {passed,ladder};
       }
       var names=["OKX","DERIBIT","BINANCE"];
@@ -251,6 +292,7 @@
       snap.source="browser-multi-venue";
       snapshots.browser=snap;diagnostics.browserScan=snap.state;
       diagnostics.lastScanAt=Date.now();diagnostics.lastError=errors.join("; ");
+      if(snap.state==="SHADOW")writeCache(snap);
       scanError=errors.length===names.length?"所有公开接口不可达":"";
       if(errors.some(x=>/HTTP (418|429)/.test(x)))retryAfter=Date.now()+30*60*1000;
     }catch(error){
@@ -260,12 +302,16 @@
   }
   async function refresh(){
     await readGithub();
-    // Even if GitHub holds a previously published snapshot, independently
-    // rescan when it becomes older than five minutes. No ChatGPT is involved.
     var githubAge=snapshots.github?Date.now()-snapshots.github.generated_at_ms:Infinity;
     if(!isFresh(snapshots.github) || snapshots.github.state!=="SHADOW" ||
-       githubAge>5*60*1000) await directScan();
-    else render();
+       githubAge>5*60*1000){
+      // If we already rendered a fresh snapshot, defer heavy multi-venue scan to idle.
+      if(isFresh(snapshots.github) && typeof window.requestIdleCallback==="function"){
+        window.requestIdleCallback(function(){directScan();},{timeout:2000});
+      }else{
+        await directScan();
+      }
+    }else render();
   }
   refresh();
   window.setInterval(refresh,5*60*1000);

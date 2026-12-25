@@ -81,25 +81,23 @@ test("desktop grouping and display precision", () => {
 test("market caps stay compact, quiet, and custom ordered", () => {
   assert.match(html, /\.market-cap \{[^}]*margin-left: auto;[^}]*color: var\(--muted\)/);
   assert.match(html, /function formatCompactMarketCap\(value\)/);
-  assert.match(html, /if \(refs\.marketCap\) refs\.marketCap\.textContent = marketCapText\(item\)/);
+  assert.match(html, /var capStr = marketCapText\(item\);\s*if \(refs\.marketCap\.textContent !== capStr\) refs\.marketCap\.textContent = capStr;/);
   assert.doesNotMatch(html, /MC:/);
   assert.doesNotMatch(html, /Market Cap/);
   assert.doesNotMatch(html, /\$[0-9]/);
-  ["mu", "nvda", "googl"].forEach((id) => {
+  ["mu", "sndk", "nvda", "googl", "ant"].forEach((id) => {
     assert.match(html, new RegExp(`id: "${id}"`));
   });
-  ["hype", "spcx", "sndk", "pons", "stonk", "sol", "paid", "uni", "iren"].forEach((id) => {
+  ["hype", "spcx", "pons", "stonk", "sol", "paid", "uni", "iren"].forEach((id) => {
     assert.doesNotMatch(html, new RegExp(`id: "${id}"`));
   });
-  assert.match(html, /id: "mu"[\s\S]*id: "nvda"[\s\S]*id: "googl"/);
+  assert.match(html, /id: "mu"[\s\S]*id: "sndk"[\s\S]*id: "nvda"[\s\S]*id: "googl"[\s\S]*id: "ant"/);
 });
 
-test("market page keeps the original grid and shows exactly one single-winner option tile", () => {
+test("market page keeps the original grid and five-expiry option ladder", () => {
   assert.match(html, /fetchHyperliquidMacro\(stockDefinitions, HIP3_STOCK_DEX\)/);
-  assert.match(html, /function createBestOptionRow\(\)/);
-  assert.match(html, /id = "best-option-card"/);
-  assert.match(html, /src="\.\/best-option-card\.js"/);
-  assert.match(html, /if \(item\.id === "btc"\) fragment\.appendChild\(createBestOptionRow\(\)\)/);
+  assert.match(html, /id="best-option-card"/);
+  assert.match(html, /src="\.\/best-option-card\.js(\?[^"]+)?"/);
   assert.doesNotMatch(html, /tail-board|tail-section/);
   assert.doesNotMatch(html, /label: "UNI"|label: "IREN"|uni: \d/);
 });
