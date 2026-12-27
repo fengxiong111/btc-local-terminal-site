@@ -94,12 +94,20 @@ test("market caps stay compact, quiet, and custom ordered", () => {
   assert.match(html, /id: "mu"[\s\S]*id: "sndk"[\s\S]*id: "nvda"[\s\S]*id: "googl"[\s\S]*id: "ant"/);
 });
 
-test("market page keeps the original grid and five-expiry option ladder", () => {
+test("market page keeps the original grid and removes all options modules", () => {
   assert.match(html, /fetchHyperliquidMacro\(stockDefinitions, HIP3_STOCK_DEX\)/);
-  assert.match(html, /id="best-option-card"/);
-  assert.match(html, /src="\.\/best-option-card\.js(\?[^"]+)?"/);
+  assert.doesNotMatch(html, /id="best-option-card"|best-option-card\.js|option-ladder|__BEST_OPTION_RENDER__|raw\.githubusercontent\.com/);
   assert.doesNotMatch(html, /tail-board|tail-section/);
   assert.doesNotMatch(html, /label: "UNI"|label: "IREN"|uni: \d/);
+});
+
+test("cold-load speed and zero-thrashing render invariants", () => {
+  assert.match(html, /OKX_TICKER_URL = "https:\/\/www\.okx\.com\/api\/v5\/market\/ticker\?instId=BTC-USDT"/);
+  assert.match(html, /if \(row\._isBtcMetric\) \{\s*if \(refs\.price\.textContent !== displayPrice\) refs\.price\.textContent = displayPrice;\s*return null;\s*\}/);
+  assert.match(html, /pendingOdometers\[m\]\.odometer\.measureHeight\(\)/);
+  assert.match(html, /if \(markStaleAssets\(\)\) scheduleFlush\(\)/);
+  assert.match(html, /if \(document\.hidden\) return;/);
+  assert.doesNotMatch(html, /fonts\.ready/);
 });
 
 test("compact market-cap examples use no currency prefix", () => {

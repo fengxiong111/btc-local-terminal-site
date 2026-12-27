@@ -7,10 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" href="data:," />
-    <link rel="preconnect" href="https://api.hyperliquid.xyz" crossorigin />
     <link rel="preconnect" href="https://www.okx.com" crossorigin />
+    <link rel="preconnect" href="https://api.hyperliquid.xyz" crossorigin />
     <link rel="dns-prefetch" href="https://ws.okx.com" />
-    <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
     <title>市场</title>
     <style>
       :root {
@@ -133,27 +132,6 @@
       .btc-metric .market-symbol, .btc-metric .market-price { color: inherit; font-size: inherit; font-weight: 500; letter-spacing: 0; }
       .btc-metric[data-market-state="stale"] { opacity: 0.7; }
 
-
-      /* One quiet convexity candidate tile; same grid, no order controls. */
-      .option-name { display:block; color:var(--text); font-size:clamp(17px, min(7.2cqw, 15cqh), 67px); font-weight:600; line-height:1.1; letter-spacing:-0.035em; white-space:nowrap; }
-      .option-foot { color:var(--muted); font-size:clamp(13px, min(4.8cqw, 8cqh), 44px); white-space:nowrap; }
-
-      /* Compact five-expiry straddle ladder: native page scroll, no extra panels. */
-      .option-ladder-section { margin-top: var(--space); padding: 18px 16px; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); content-visibility: auto; contain-intrinsic-size: auto 320px; }
-      .option-ladder-title { color: var(--strong); font-size: 21px; font-weight: 600; margin: 0 0 14px; }
-      .option-ladder-scroll { width: 100%; overflow-x: auto; }
-      .option-ladder-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(11px, 2.5vw, 17px); white-space: nowrap; font-variant-numeric: tabular-nums; }
-      .option-ladder-table th { color: var(--muted); text-align: left; font-size: .85em; font-weight: 500; padding: 7px 5px 11px; }
-      .option-ladder-table td { color: var(--text); padding: 13px 5px; border-top: 1px solid rgba(60,80,68,.10); }
-      .option-ladder-table th:nth-child(1), .option-ladder-table td:nth-child(1) { width: 13%; }
-      .option-ladder-table th:nth-child(2), .option-ladder-table td:nth-child(2) { width: 33%; }
-      .option-ladder-table th:nth-child(3), .option-ladder-table td:nth-child(3) { width: 14%; text-align: right; }
-      .option-ladder-table th:nth-child(4), .option-ladder-table td:nth-child(4) { width: 20%; text-align: right; }
-      .option-ladder-table th:nth-child(5), .option-ladder-table td:nth-child(5) { width: 20%; text-align: right; }
-      .option-ladder-table .option-down { color: var(--down); }
-      .option-ladder-table .option-up { color: var(--up); }
-      .option-ladder-footnote { color: var(--muted); font-size: 11px; margin: 9px 0 0; }
-      @media (max-width: 560px) { .option-ladder-section { padding: 14px 7px; } .option-ladder-title { font-size: 17px; margin-left: 5px; } .option-ladder-table th, .option-ladder-table td { padding-left: 2px; padding-right: 2px; } .option-ladder-table { font-size: 11px; } }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
       }
@@ -165,16 +143,6 @@
       <section id="market" class="market-section" aria-label="市场行情">
         <div id="market-list" class="market-list" aria-live="off"><p class="empty">正在读取公开行情…</p></div>
       </section>
-      <section id="best-option-card" class="option-ladder-section" aria-label="BTC 期权双买候选">
-        <h2 class="option-ladder-title">期权</h2>
-        <div class="option-ladder-scroll">
-          <table class="option-ladder-table" aria-label="五组平值双买到期回本价">
-            <thead><tr><th>到期</th><th>双买执行价</th><th>成本</th><th>上涨回本</th><th>下跌回本</th></tr></thead>
-            <tbody data-option-ladder><tr><td colspan="5">读取公开盘口…</td></tr></tbody>
-          </table>
-        </div>
-        <p class="option-ladder-footnote" data-option-ladder-meta>0.01 BTC 名义数量参考 · USD 等值 · 只读</p>
-      </section>
     </main>
     <script>
       (function () {
@@ -182,24 +150,26 @@
 
         var CACHE_KEY = "btc-local-terminal-market-v1";
         var HYPERLIQUID_INFO_URL = "https://api.hyperliquid.xyz/info";
-
+        var OKX_TICKER_URL = "https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT";
+        var OKX_CANDLES_URL = "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1Dutc&limit=300";
         var OKX_WS_URL = "wss://ws.okx.com:8443/ws/v5/public";
         var HYPERLIQUID_WS_URL = "wss://api.hyperliquid.xyz/ws";
         var VISUAL_RENDER_MS = 1000;
         var REST_FALLBACK_MS = 2000;
         var STATS_INTERVAL = 15000;
-        var EMA_INTERVAL = 15 * 60 * 1000;
-        var EMA_CACHE_FRESH_MS = 15 * 60 * 1000;
+        var PREV_DAY_REFRESH_MS = 5 * 60 * 1000;
+        var EMA_INTERVAL = 30 * 60 * 1000;
+        var EMA_CACHE_FRESH_MS = 30 * 60 * 1000;
         var BTC_STALE_MS = 4000;
         var HL_STALE_MS = 8000;
-        var EMA_STALE_MS = 30 * 60 * 1000;
+        var EMA_STALE_MS = 60 * 60 * 1000;
         var EMA_PERIOD = 200;
         var SNDK_SPLIT_UTC = Date.UTC(2026, 10, 20);
         var SNDK_SPLIT_RATIO = 8;
         var SNDK_EMA_CACHE_VERSION = "split8-20261120";
         var ANIM_MS = 450;
         var ANIM_EASE = "linear(0,.005,.019,.039,.066,.096,.129,.165,.202,.24,.278,.316,.354,.39,.426,.461,.494,.526,.557,.586,.614,.64,.665,.689,.711,.731,.751,.769,.786,.802,.817,.831,.844,.856,.867,.877,.887,.896,.904,.912,.919,.925,.931,.937,.942,.947,.951,.955,.959,.962,.965,.968,.971,.973,.976,.978,.98,.981,.983,.984,.986,.987,.988,.989,.99,.991,.992,.992,.993,.994,.994,.995,.995,.996,.996,.9963,.9967,.9969,.9972,.9975,.9977,.9979,.9981,.9982,.9984,.9985,.9987,.9988,.9989,1)";
-        var BUILD_ID = "ant-fast-20261225";
+        var BUILD_ID = "turbo-no-options-20261227";
         var reduceMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
         var diagnostics = {
           buildId: BUILD_ID,
@@ -234,6 +204,7 @@
           if (typeof reduceMotionQuery.addEventListener === "function") reduceMotionQuery.addEventListener("change", updateMotionDiagnostic);
           else if (typeof reduceMotionQuery.addListener === "function") reduceMotionQuery.addListener(updateMotionDiagnostic);
         }
+
         var HIP3_STOCK_DEX = "xyz";
         var MARKET_CAP_BY_ID = {
           btc: 1644320920318,
@@ -252,6 +223,7 @@
         var emaRequest = false;
         var marketItemsById = {};
         var macroItemsById = {};
+        var prevDayPxById = {};
         var priceBuffer = {};
         var lastMarketStructure = null;
         var marketRowsById = {};
@@ -262,11 +234,20 @@
         var urgentFlush = false;
         var lastFlushAt = 0;
         var lastCacheWriteAt = 0;
+        var cacheDirty = false;
         var lastFocusRefreshAt = 0;
+        var lastPrevDaySyncAt = 0;
+        var lastBtcRestAt = 0;
         var btcPrimaryLive = false;
         var btcLastWsAt = 0;
         var hlPrimaryLive = false;
         var hlLastWsAt = 0;
+        var hlFailCount = 0;
+        var hlNextRestAllowedAt = 0;
+        var btcFailCount = 0;
+        var btcNextRestAllowedAt = 0;
+        var lastGridKey = "";
+        var stockEmaQueued = false;
         var cachedState = readCache();
         var macroDefinitions = [
           { id: "mu", label: "MU", source: "hyperliquid", dex: HIP3_STOCK_DEX, symbol: "MUUSDT" },
@@ -278,6 +259,7 @@
         // Keep the same HIP-3 daily EMA200 display for all stock perps.
         // Only SNDK closes before 2026-11-20 UTC are adjusted 8-for-1 inside fetchStockEma200.
         var stockEmaDefinitions = macroDefinitions;
+        var primaryOrder = ["btc"].concat(macroDefinitions.map(function (d) { return d.id; }));
         var marketDefinitions = [{ id: "btc", label: "BTC", source: "okx" }].concat([
           { id: "ema200", label: "EMA200", source: "btc-daily" }
         ], macroDefinitions, stockEmaDefinitions.map(function (definition) {
@@ -374,6 +356,7 @@
         function readCache() {
           try {
             window.localStorage.removeItem("btc-local-terminal-public-v7");
+            window.localStorage.removeItem("btc-local-terminal-option-v1");
             var value = window.localStorage.getItem(CACHE_KEY);
             if (!value) return null;
             var parsed = JSON.parse(value);
@@ -387,6 +370,8 @@
         }
 
         function writeCache() {
+          if (!cacheDirty) return;
+          cacheDirty = false;
           try {
             window.localStorage.setItem(CACHE_KEY, JSON.stringify({
               savedAt: Date.now(),
@@ -455,6 +440,7 @@
           var inited = false;
           var digitCellHeight = 0;
           var hasLiveAnimation = false;
+          var firstDigitNode = null;
           diagnostics.odometerInstancesCreated += 1;
 
           function cancelAnimations(node) {
@@ -469,6 +455,7 @@
           function buildOdometer(text) {
             diagnostics.odometerBuildCount += 1;
             hasLiveAnimation = false;
+            firstDigitNode = null;
             var frag = document.createDocumentFragment();
             for (var index = 0; index < text.length; index += 1) {
               var character = text.charAt(index);
@@ -476,6 +463,7 @@
                 var digit = document.createElement("span");
                 digit.className = "digit";
                 digit.dataset.value = character;
+                if (!firstDigitNode) firstDigitNode = digit;
 
                 var track = document.createElement("span");
                 track.className = "track";
@@ -505,7 +493,7 @@
           }
 
           function refreshCellHeight() {
-            var digit = element.querySelector(".digit");
+            var digit = firstDigitNode || element.querySelector(".digit");
             if (digit) digitCellHeight = digit.getBoundingClientRect().height || digitCellHeight;
             return digitCellHeight;
           }
@@ -543,6 +531,19 @@
               ], { duration: ANIM_MS, easing: ANIM_EASE, fill: "both" });
               hasLiveAnimation = true;
             }
+          }
+
+          // Two-phase layout batching helpers: build DOM in write phase, read height once across all rows.
+          function prepareBuild(text) {
+            if (!text) return false;
+            if (!inited || text.length !== currentTemplate.length) {
+              buildOdometer(text);
+              currentTemplate = text;
+              inited = false;
+              digitCellHeight = 0;
+              return true;
+            }
+            return !digitCellHeight;
           }
 
           function setAllInstant(text, reason) {
@@ -624,7 +625,14 @@
             }, 80);
           }
 
-          return { instanceId: instanceId, setPrice: setPrice, setDisplayText: setDisplayText, refitCurrent: refitCurrent };
+          return {
+            instanceId: instanceId,
+            setPrice: setPrice,
+            setDisplayText: setDisplayText,
+            prepareBuild: prepareBuild,
+            measureHeight: refreshCellHeight,
+            refitCurrent: refitCurrent
+          };
         }
 
         function createMarketRow(item) {
@@ -698,8 +706,18 @@
           return "live";
         }
 
-        function updateMarketRow(item, row) {
-          if (!row || !row._marketRefs) return;
+        function priceWidthUnits(text) {
+          var digitCount = 0;
+          for (var i = 0; i < text.length; i += 1) {
+            var c = text.charCodeAt(i);
+            if (c >= 48 && c <= 57) digitCount += 1;
+          }
+          var separatorCount = text.length - digitCount;
+          return Math.max(1, digitCount * 0.74 + separatorCount * 0.22);
+        }
+
+        function writeRowMeta(item, row) {
+          if (!row || !row._marketRefs) return null;
           var refs = row._marketRefs;
           var price = finite(item.price);
           var change = normalizedChange(item);
@@ -737,21 +755,10 @@
             if (refs.marketCap.textContent !== capStr) refs.marketCap.textContent = capStr;
           }
 
-          if (!odometersById[item.id]) {
-            odometersById[item.id] = createPriceOdometer(refs.price);
-            diagnostics.odometerInstanceIds[item.id] = odometersById[item.id].instanceId;
-            if (item.id === "btc") window.__ODOMETER_INSTANCE_ID__ = odometersById[item.id].instanceId;
-          }
           var displayPrice = typeof item.displayPrice === "string" ? item.displayPrice : formatPriceText(price);
-          if (!row._isBtcMetric && row._lastDisplayLen !== displayPrice.length) {
-            row._lastDisplayLen = displayPrice.length;
-            var digitCount = (displayPrice.match(/[0-9]/g) || []).length;
-            var separatorCount = displayPrice.length - digitCount;
-            var widthUnits = Math.max(1, digitCount * 0.74 + separatorCount * 0.22);
-            refs.price.style.setProperty("--price-cqw", Math.min(18, 82 / widthUnits) + "cqw");
+          if (refs.priceAccessible && refs.priceAccessible.textContent !== displayPrice) {
+            refs.priceAccessible.textContent = displayPrice;
           }
-          if (refs.priceAccessible && refs.priceAccessible.textContent !== displayPrice) refs.priceAccessible.textContent = displayPrice;
-          if (!(item.id === "btc" && diagnostics.testRunning)) odometersById[item.id].setDisplayText(displayPrice, false);
 
           if (refs.change) {
             var changeText = change === null ? "" : pctText(change);
@@ -763,25 +770,59 @@
               else refs.change.classList.add(change >= 0 ? "up" : "down");
             }
           }
+
+          // Quiet daily EMA200 metric renders as plain text (saves ~360 unused odometer DOM nodes).
+          if (row._isBtcMetric) {
+            if (refs.price.textContent !== displayPrice) refs.price.textContent = displayPrice;
+            return null;
+          }
+
+          if (row._lastDisplayLen !== displayPrice.length) {
+            row._lastDisplayLen = displayPrice.length;
+            refs.price.style.setProperty("--price-cqw", Math.min(18, 82 / priceWidthUnits(displayPrice)) + "cqw");
+          }
+
+          if (!odometersById[item.id]) {
+            odometersById[item.id] = createPriceOdometer(refs.price);
+            diagnostics.odometerInstanceIds[item.id] = odometersById[item.id].instanceId;
+            if (item.id === "btc") window.__ODOMETER_INSTANCE_ID__ = odometersById[item.id].instanceId;
+          }
+          if (item.id === "btc" && diagnostics.testRunning) return null;
+          return { odometer: odometersById[item.id], displayPrice: displayPrice, needsMeasure: odometersById[item.id].prepareBuild(displayPrice) };
         }
 
         function ingestQuote(id, quote) {
           if (!id || !quote) return;
+          var now = Date.now();
           diagnostics.quoteUpdates += 1;
-          diagnostics.lastQuoteAt = Date.now();
+          diagnostics.lastQuoteAt = now;
           diagnostics.lastQuoteId = id;
           var existing = marketItemsById[id];
           var previous = priceBuffer[id] || existing || {};
           var next = Object.assign({}, previous, quote, { id: id });
           if (quote.price !== undefined && finite(quote.price) !== null) {
             next.displayPrice = formatPriceText(quote.price);
-            next.lastUpdateAt = Date.now();
+            next.lastUpdateAt = now;
+          } else if (!next.lastUpdateAt) {
+            next.lastUpdateAt = now;
           }
-          else if (!next.lastUpdateAt) next.lastUpdateAt = Date.now();
           if (!next.status) next.status = next.stale ? "STALE" : "LIVE";
           if (next.status === "LIVE") next.stale = false;
           if (next.status === "STALE" || next.status === "FALLBACK") next.stale = true;
+
+          // Keep-alive tick with identical visible value/state: update timestamp only, skip DOM flush.
+          if (existing && !priceBuffer[id] &&
+              existing.displayPrice === next.displayPrice &&
+              existing.status === next.status &&
+              existing.stale === next.stale &&
+              normalizedChange(existing) === normalizedChange(next)) {
+            existing.lastUpdateAt = next.lastUpdateAt;
+            if (next.price !== undefined) existing.price = next.price;
+            return;
+          }
+
           priceBuffer[id] = next;
+          cacheDirty = true;
           if (!existing || (existing.stale && !next.stale) || (existing.change == null && next.change != null)) {
             urgentFlush = true;
           }
@@ -789,16 +830,18 @@
         }
 
         function scheduleFlush() {
+          if (document.hidden) return;
           if (urgentFlush) {
             if (renderTimer) { window.clearTimeout(renderTimer); renderTimer = 0; }
             if (!renderRaf) {
-              renderRaf = window.requestAnimationFrame ? window.requestAnimationFrame(flushQuotes) : window.setTimeout(flushQuotes, 0);
+              var runUrgent = function () { flushQuotes(false); };
+              renderRaf = window.requestAnimationFrame ? window.requestAnimationFrame(runUrgent) : window.setTimeout(runUrgent, 0);
             }
             return;
           }
           if (renderTimer || renderRaf) return;
           var wait = Math.max(0, VISUAL_RENDER_MS - (Date.now() - lastFlushAt));
-          renderTimer = window.setTimeout(flushQuotes, wait);
+          renderTimer = window.setTimeout(function () { flushQuotes(false); }, wait);
         }
 
         function persistCachedState() {
@@ -816,51 +859,66 @@
             if (item && finite(item.price) !== null) cachedState.stockEma[definition.id] = item.price;
           });
           cachedState.macro = macroDefinitions.map(function (definition) {
-            return marketItemsById[definition.id];
-          }).filter(function (item) {
-            return item && finite(item.price) !== null;
-          });
+            var item = marketItemsById[definition.id];
+            if (!item || finite(item.price) === null) return null;
+            var prev = prevDayPxById[definition.id];
+            return prev ? Object.assign({}, item, { prevDayPx: prev }) : item;
+          }).filter(Boolean);
         }
 
         function markStaleAssets() {
           var now = Date.now();
+          var changed = false;
           Object.keys(marketItemsById).forEach(function (id) {
             var item = marketItemsById[id];
             if (!item || !item.lastUpdateAt || item.status === "FALLBACK") return;
             if (now - item.lastUpdateAt > staleLimit(id) && item.status === "LIVE") {
               item.status = "STALE";
               item.stale = true;
+              priceBuffer[id] = item;
+              changed = true;
             }
           });
+          return changed;
         }
 
-        function flushQuotes() {
+        function flushQuotes(instantPaint) {
           renderTimer = 0;
           renderRaf = 0;
           urgentFlush = false;
+          var isInstant = instantPaint === true;
+          var dirtyIds = Object.keys(priceBuffer);
+          if (!dirtyIds.length && lastMarketStructure) return;
           lastFlushAt = Date.now();
           diagnostics.lastFlushAt = lastFlushAt;
-          Object.keys(priceBuffer).forEach(function (id) {
+          for (var i = 0; i < dirtyIds.length; i += 1) {
+            var id = dirtyIds[i];
             var item = priceBuffer[id];
             marketItemsById[id] = item;
             if (id !== "btc" && id !== "ema200" && id.indexOf("ema200_") !== 0) macroItemsById[id] = item;
-          });
+          }
           priceBuffer = {};
           markStaleAssets();
           persistCachedState();
-          renderMarketBoard();
-          if (Date.now() - lastCacheWriteAt > 2000) {
+          renderMarketBoard(dirtyIds, isInstant);
+          if (cacheDirty && Date.now() - lastCacheWriteAt > 2000) {
             lastCacheWriteAt = Date.now();
             writeCache();
           }
         }
 
         function updateGrid() {
-          var cards = marketListElement.querySelectorAll(".market-row");
-          var count = cards.length;
+          var cards = marketListElement.children;
+          var count = 0;
+          for (var c = 0; c < cards.length; c += 1) {
+            if (cards[c].classList && cards[c].classList.contains("market-row")) count += 1;
+          }
           if (!count) return;
           var width = marketListElement.clientWidth || window.innerWidth;
           var height = Math.max(window.innerHeight - 32, 130);
+          var gridKey = count + ":" + width + ":" + height;
+          if (gridKey === lastGridKey) return;
+          lastGridKey = gridKey;
           var gap = window.innerWidth <= 560 ? 8 : 16;
           var best = 1, bestScore = Infinity;
           for (var columns = 1; columns <= count; columns += 1) {
@@ -872,12 +930,20 @@
             if (score < bestScore) { bestScore = score; best = columns; }
           }
           marketListElement.style.setProperty("--columns", String(best));
-          for (var i = 0; i < cards.length; i += 1) cards[i].style.gridColumn = "";
-          var remainder = count % best;
-          if (remainder) cards[cards.length - 1].style.gridColumn = "span " + String(best - remainder + 1);
+          var rowIdx = 0;
+          var lastCard = null;
+          for (var i = 0; i < cards.length; i += 1) {
+            if (cards[i].classList && cards[i].classList.contains("market-row")) {
+              cards[i].style.gridColumn = "";
+              lastCard = cards[i];
+              rowIdx += 1;
+            }
+          }
+          var remainder = rowIdx % best;
+          if (remainder && lastCard) lastCard.style.gridColumn = "span " + String(best - remainder + 1);
         }
 
-        function renderMarketBoard() {
+        function renderMarketBoard(dirtyIds, instantPaint) {
           if (!marketListElement) return;
           var validItems = marketDefinitions.map(function (definition) {
             return marketItemsById[definition.id];
@@ -891,6 +957,7 @@
               empty.textContent = "正在读取公开行情…";
               replaceChildrenCompat(marketListElement, empty);
               lastMarketStructure = "empty";
+              lastGridKey = "";
               diagnostics.domRebuildCount += 1;
               marketRowsById = {};
               odometersById = {};
@@ -902,42 +969,74 @@
             return item.id !== "ema200" && item.id.indexOf("ema200_") !== 0;
           });
           var primaryStructure = primaryItems.map(function (item) { return item.id; }).join("|");
-          if (primaryStructure !== lastMarketStructure) {
+          var structureChanged = primaryStructure !== lastMarketStructure;
+          if (structureChanged) {
+            if (lastMarketStructure === null || lastMarketStructure === "empty") {
+              marketListElement.textContent = "";
+              diagnostics.domRebuildCount += 1;
+            }
             lastMarketStructure = primaryStructure;
-            diagnostics.domRebuildCount += 1;
-            marketRowsById = {};
-            odometersById = {};
-            var fragment = document.createDocumentFragment();
-            primaryItems.forEach(function (item) {
-              var metricId = item.id === "btc" ? "ema200" : "ema200_" + item.id;
-              var metric = marketItemsById[metricId];
-              var metrics = metric && finite(metric.price) !== null ? [metric] : [];
-              var row = createBtcHeroRow(item, metrics);
-              marketRowsById[item.id] = row;
-              metrics.forEach(function (entry) { marketRowsById[entry.id] = row._metricRows[entry.id]; });
-              fragment.appendChild(row);
-            });
-            replaceChildrenCompat(marketListElement, fragment);
-            updateGrid();
-            if (window.__BEST_OPTION_RENDER__) window.__BEST_OPTION_RENDER__();
-          } else {
-            // Attach newly arrived EMA200 metrics in-place without rebuilding any cards.
-            primaryItems.forEach(function (item) {
-              var metricId = item.id === "btc" ? "ema200" : "ema200_" + item.id;
-              var metric = marketItemsById[metricId];
-              var row = marketRowsById[item.id];
-              if (metric && finite(metric.price) !== null && row && row._capGroup && !marketRowsById[metricId]) {
-                var metricEl = createMetricElement(metric);
-                row._metricRows[metricId] = metricEl;
-                marketRowsById[metricId] = metricEl;
-                row._capGroup.appendChild(metricEl);
+            // Incrementally mount only new cards in canonical order; never destroy existing odometers.
+            for (var p = 0; p < primaryItems.length; p += 1) {
+              var item = primaryItems[p];
+              if (!marketRowsById[item.id]) {
+                var metricId = item.id === "btc" ? "ema200" : "ema200_" + item.id;
+                var metric = marketItemsById[metricId];
+                var metrics = metric && finite(metric.price) !== null ? [metric] : [];
+                var row = createBtcHeroRow(item, metrics);
+                marketRowsById[item.id] = row;
+                metrics.forEach(function (entry) { marketRowsById[entry.id] = row._metricRows[entry.id]; });
+                var anchor = null;
+                var orderIdx = primaryOrder.indexOf(item.id);
+                for (var nextIdx = orderIdx + 1; nextIdx < primaryOrder.length; nextIdx += 1) {
+                  if (marketRowsById[primaryOrder[nextIdx]]) {
+                    anchor = marketRowsById[primaryOrder[nextIdx]];
+                    break;
+                  }
+                }
+                if (anchor) marketListElement.insertBefore(row, anchor);
+                else marketListElement.appendChild(row);
               }
-            });
+            }
+            lastGridKey = "";
+            updateGrid();
           }
 
-          validItems.forEach(function (item) {
-            updateMarketRow(item, marketRowsById[item.id]);
-          });
+          // Attach newly arrived EMA200 metrics in-place without rebuilding any cards.
+          for (var k = 0; k < primaryItems.length; k += 1) {
+            var pItem = primaryItems[k];
+            var mId = pItem.id === "btc" ? "ema200" : "ema200_" + pItem.id;
+            var mObj = marketItemsById[mId];
+            var pRow = marketRowsById[pItem.id];
+            if (mObj && finite(mObj.price) !== null && pRow && pRow._capGroup && !marketRowsById[mId]) {
+              var metricEl = createMetricElement(mObj);
+              pRow._metricRows[mId] = metricEl;
+              marketRowsById[mId] = metricEl;
+              pRow._capGroup.appendChild(metricEl);
+            }
+          }
+
+          var itemsToUpdate = (!structureChanged && dirtyIds && dirtyIds.length)
+            ? dirtyIds.map(function (id) { return marketItemsById[id]; }).filter(function (item) { return item && finite(item.price) !== null; })
+            : validItems;
+
+          // Phase 1 (Batch Write): update attributes, text, and build any new odometer DOM structures.
+          var pendingOdometers = [];
+          for (var u = 0; u < itemsToUpdate.length; u += 1) {
+            var target = itemsToUpdate[u];
+            var task = writeRowMeta(target, marketRowsById[target.id]);
+            if (task) pendingOdometers.push(task);
+          }
+
+          // Phase 2 (Batch Read): measure heights in a single layout pass (eliminates N forced reflows).
+          for (var m = 0; m < pendingOdometers.length; m += 1) {
+            if (pendingOdometers[m].needsMeasure) pendingOdometers[m].odometer.measureHeight();
+          }
+
+          // Phase 3 (Batch Write): apply transforms / animations without re-triggering layout.
+          for (var a = 0; a < pendingOdometers.length; a += 1) {
+            pendingOdometers[a].odometer.setDisplayText(pendingOdometers[a].displayPrice, Boolean(instantPaint));
+          }
         }
 
         function renderEma200(value, isStale) {
@@ -960,7 +1059,7 @@
         function fetchEma200() {
           if (emaRequest) return;
           emaRequest = true;
-          requestJson("https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1Dutc&limit=300", 8000).then(function (payload) {
+          requestJson(OKX_CANDLES_URL, 8000).then(function (payload) {
             if (!payload || payload.code !== "0") throw new Error("OKX 日线请求失败");
             var closes = (Array.isArray(payload.data) ? payload.data : []).slice().reverse().map(function (item) { return finite(item && item[4]); }).filter(function (value) { return value !== null && value > 0; });
             if (closes.length < EMA_PERIOD) throw new Error("OKX 日线数据不足");
@@ -990,9 +1089,15 @@
 
         function fetchStockEma200() {
           if (fetchStockEma200.pending) return;
+          // Skip candle storm when Hyperliquid is currently unreachable.
+          if (hlFailCount >= 2 && !hlPrimaryLive) return;
           fetchStockEma200.pending = true;
           var end = Date.now();
-          Promise.all(stockEmaDefinitions.map(function (definition) {
+          var queue = stockEmaDefinitions.slice();
+          var concurrency = 2;
+          function worker() {
+            var definition = queue.shift();
+            if (!definition) return Promise.resolve();
             return requestJson(HYPERLIQUID_INFO_URL, 8000, {
               method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
               body: JSON.stringify({ type: "candleSnapshot", req: { coin: "xyz:" + definition.label, interval: "1d", startTime: end - 300 * 86400000, endTime: end } })
@@ -1017,8 +1122,11 @@
               renderStockEma(definition.id, ema, false);
             }).catch(function () {
               if (cachedState && cachedState.stockEma) renderStockEma(definition.id, cachedState.stockEma[definition.id], true);
-            });
-          })).then(function () { fetchStockEma200.pending = false; }, function () { fetchStockEma200.pending = false; });
+            }).then(worker);
+          }
+          var workers = [];
+          for (var w = 0; w < concurrency; w += 1) workers.push(worker());
+          Promise.all(workers).then(function () { fetchStockEma200.pending = false; }, function () { fetchStockEma200.pending = false; });
         }
 
         function renderBtc(btc, isStale) {
@@ -1040,6 +1148,8 @@
         function renderMacro(items, isStale) {
           (items || []).forEach(function (item) {
             if (!item || finite(item.price) === null) return;
+            var prev = finite(item.prevDayPx);
+            if (prev !== null && prev > 0) prevDayPxById[item.id] = prev;
             ingestQuote(item.id, Object.assign({}, item, {
               status: isStale ? "STALE" : (item.status || "LIVE"),
               stale: Boolean(isStale)
@@ -1056,7 +1166,7 @@
           if (cachedState.stockEma) Object.keys(cachedState.stockEma).forEach(function (id) { renderStockEma(id, cachedState.stockEma[id], !emaCacheFresh); });
           if (renderTimer) { window.clearTimeout(renderTimer); renderTimer = 0; }
           if (renderRaf && window.cancelAnimationFrame) { window.cancelAnimationFrame(renderRaf); renderRaf = 0; }
-          flushQuotes();
+          flushQuotes(true);
         }
 
         var refitTimer = 0;
@@ -1206,6 +1316,7 @@
               };
               if (open !== null && open > 0) quote.change = ((price - open) / open) * 100;
               btcPrimaryLive = true;
+              btcFailCount = 0;
               btcLastWsAt = Date.now();
               ingestQuote("btc", quote);
             },
@@ -1219,7 +1330,7 @@
           targets.forEach(function (definition) {
             var price = lookupMid(mids, definition.label, dex);
             if (price === null) return;
-            ingestQuote(definition.id, {
+            var quote = {
               label: definition.label,
               source: "hyperliquid",
               provider: dex ? "hyperliquid-xyz-ws" : "hyperliquid-ws",
@@ -1227,7 +1338,10 @@
               price: price,
               status: "LIVE",
               stale: false
-            });
+            };
+            var prev = prevDayPxById[definition.id];
+            if (prev && prev > 0) quote.change = ((price - prev) / prev) * 100;
+            ingestQuote(definition.id, quote);
           });
         }
 
@@ -1245,6 +1359,7 @@
               if (!message || message.channel !== "allMids" || !message.data) return;
               var mids = message.data.mids || message.data;
               hlPrimaryLive = true;
+              hlFailCount = 0;
               hlLastWsAt = Date.now();
               if (message.data.dex === HIP3_STOCK_DEX || lookupMid(mids, "ANT", HIP3_STOCK_DEX) !== null || lookupMid(mids, "GOOGL", HIP3_STOCK_DEX) !== null) {
                 applyHyperliquidMids(mids, HIP3_STOCK_DEX);
@@ -1257,43 +1372,86 @@
           });
         }
 
+        // Fast 364-byte GET OKX ticker (no CORS preflight): paints both BTC price and 24h change immediately.
         function fetchBtc() {
-          if (btcPrimaryLive || priceRequest) return;
+          if (btcPrimaryLive || priceRequest || document.hidden) return;
+          var now = Date.now();
+          if (now < btcNextRestAllowedAt || now - lastBtcRestAt < REST_FALLBACK_MS) return;
           priceRequest = true;
-          var fallback = requestJson(HYPERLIQUID_INFO_URL, 2500, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ type: "allMids" })
-          }).then(function (mids) {
-            var price = finite(mids && mids.BTC);
-            if (price === null) throw new Error("Hyperliquid BTC price unavailable");
-            return { price: price, source: "hyperliquid", provider: "hyperliquid-rest", symbol: "HYPERLIQUID:BTC" };
-          });
-          fallback.then(function (quote) {
-            ingestQuote("btc", {
+          requestJson(OKX_TICKER_URL, 3500).then(function (payload) {
+            var ticker = payload && payload.data && payload.data[0];
+            var price = finite(ticker && ticker.last);
+            if (price === null) throw new Error("OKX BTC price unavailable");
+            var open = finite(ticker && ticker.open24h);
+            var quote = {
               label: "BTC",
-              source: quote.source,
-              provider: quote.provider,
-              symbol: quote.symbol,
-              price: quote.price,
-              status: "FALLBACK",
+              source: "okx",
+              provider: "okx-spot-rest",
+              symbol: "OKX:BTC-USDT",
+              price: price,
+              status: "LIVE",
               stale: false
-            });
+            };
+            if (open !== null && open > 0) quote.change = ((price - open) / open) * 100;
+            btcFailCount = 0;
+            btcNextRestAllowedAt = 0;
+            lastBtcRestAt = Date.now();
+            if (!btcPrimaryLive) ingestQuote("btc", quote);
+            else if (quote.change !== undefined) ingestQuote("btc", { change: quote.change });
+            // Reuse warm HTTP/2 connection to OKX for daily EMA200 once BTC price is on screen.
+            if (!emaRequest && (!cachedState || !cachedState.emaSavedAt || Date.now() - cachedState.emaSavedAt >= EMA_CACHE_FRESH_MS)) {
+              fetchEma200();
+            }
           }).catch(function () {
-            if (cachedState && cachedState.btc) renderBtc(cachedState.btc, true);
-          }).then(function () { priceRequest = false; });
+            // Secondary fallback to Hyperliquid allMids only if OKX REST failed.
+            return requestJson(HYPERLIQUID_INFO_URL, 3500, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({ type: "allMids" })
+            }).then(function (mids) {
+              var price = finite(mids && mids.BTC);
+              if (price === null) throw new Error("Hyperliquid BTC price unavailable");
+              btcFailCount = 0;
+              btcNextRestAllowedAt = 0;
+              if (!btcPrimaryLive) {
+                ingestQuote("btc", {
+                  label: "BTC",
+                  source: "hyperliquid",
+                  provider: "hyperliquid-rest",
+                  symbol: "HYPERLIQUID:BTC",
+                  price: price,
+                  status: "FALLBACK",
+                  stale: false
+                });
+              }
+            }).catch(function () {
+              btcFailCount += 1;
+              btcNextRestAllowedAt = Date.now() + Math.min(15000, REST_FALLBACK_MS * Math.pow(2, btcFailCount - 1));
+              if (cachedState && cachedState.btc) renderBtc(cachedState.btc, true);
+            });
+          }).then(function () { priceRequest = false; }, function () { priceRequest = false; });
         }
 
         function fetchBtcStats() {
-          if (statsRequest || btcPrimaryLive) return;
+          if (statsRequest || btcPrimaryLive || document.hidden) return;
           statsRequest = true;
-          requestJson("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", 3000).then(function (payload) {
+          requestJson(OKX_TICKER_URL, 3500).then(function (payload) {
             var ticker = payload && payload.data && payload.data[0];
             var last = finite(ticker && ticker.last);
             var open = finite(ticker && ticker.open24h);
             var change = last !== null && open > 0 ? (last - open) / open * 100 : null;
-            if (change === null) return;
-            ingestQuote("btc", { change: change });
+            var update = {};
+            if (!btcPrimaryLive && last !== null) {
+              update.label = "BTC";
+              update.source = "okx";
+              update.provider = "okx-spot-rest";
+              update.symbol = "OKX:BTC-USDT";
+              update.price = last;
+              update.status = "LIVE";
+              update.stale = false;
+            }
+            if (change !== null) update.change = change;
+            if (update.price !== undefined || update.change !== undefined) ingestQuote("btc", update);
           }).then(function () { statsRequest = false; }, function () { statsRequest = false; });
         }
 
@@ -1301,7 +1459,7 @@
           if (!definitions.length) return Promise.resolve([]);
           var body = { type: "metaAndAssetCtxs" };
           if (dex) body.dex = dex;
-          return requestJson(HYPERLIQUID_INFO_URL, 2500, {
+          return requestJson(HYPERLIQUID_INFO_URL, 4000, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(body)
@@ -1318,6 +1476,7 @@
               var price = context ? finite(context.markPx || context.midPx) : null;
               var previous = context ? finite(context.prevDayPx) : null;
               if (price === null) return null;
+              if (previous !== null && previous > 0) prevDayPxById[definition.id] = previous;
               var sourceName = universe[index] && typeof universe[index].name === "string" ? universe[index].name : expectedName;
               return {
                 id: definition.id,
@@ -1326,6 +1485,7 @@
                 provider: dex ? "hyperliquid-xyz-rest" : "hyperliquid-rest",
                 symbol: "HYPERLIQUID:" + sourceName,
                 price: price,
+                prevDayPx: previous,
                 change: previous !== null && previous > 0 ? ((price - previous) / previous) * 100 : null
               };
             }).filter(function (item) { return item !== null; });
@@ -1347,17 +1507,39 @@
           });
         }
 
+        function needsPrevDayRefresh() {
+          if (Date.now() - lastPrevDaySyncAt >= PREV_DAY_REFRESH_MS) return true;
+          for (var i = 0; i < macroDefinitions.length; i += 1) {
+            if (!prevDayPxById[macroDefinitions[i].id]) return true;
+          }
+          return false;
+        }
+
         function fetchHyperliquidMacroAll(changeOnly) {
-          if (macroRequest) return;
+          if (macroRequest || document.hidden) return;
           if (!changeOnly && hlPrimaryLive) return;
+          if (changeOnly && hlPrimaryLive && !needsPrevDayRefresh()) return;
+          if (Date.now() < hlNextRestAllowedAt) return;
           macroRequest = true;
           var stockDefinitions = macroDefinitions.filter(function (definition) { return definition.dex === HIP3_STOCK_DEX; });
-          fetchHyperliquidMacro(stockDefinitions, HIP3_STOCK_DEX).catch(function () { return []; }).then(function (items) {
+          fetchHyperliquidMacro(stockDefinitions, HIP3_STOCK_DEX).then(function (items) {
+            hlFailCount = 0;
+            hlNextRestAllowedAt = 0;
+            if (items.length) lastPrevDaySyncAt = Date.now();
             applyMacroItems(items, !hlPrimaryLive);
+            // Trigger deferred stock EMA200 only after Hyperliquid proves reachable and primary quotes painted.
+            if (stockEmaQueued) {
+              stockEmaQueued = false;
+              fetchStockEma200();
+            }
+          }, function () {
+            hlFailCount += 1;
+            hlNextRestAllowedAt = Date.now() + Math.min(15000, REST_FALLBACK_MS * Math.pow(2, hlFailCount - 1));
           }).then(function () { macroRequest = false; }, function () { macroRequest = false; });
         }
 
         function watchdog() {
+          if (document.hidden) return;
           var now = Date.now();
           if (btcPrimaryLive && now - btcLastWsAt > BTC_STALE_MS) {
             btcPrimaryLive = false;
@@ -1367,23 +1549,22 @@
             hlPrimaryLive = false;
             fetchHyperliquidMacroAll(false);
           }
-          markStaleAssets();
-          scheduleFlush();
+          if (markStaleAssets()) scheduleFlush();
         }
 
         function scheduleEmaRefresh(defer) {
           var run = function () {
             fetchEma200();
-            fetchStockEma200();
+            if (macroRequest && !hlPrimaryLive) stockEmaQueued = true;
+            else fetchStockEma200();
           };
           if (!defer) { run(); return; }
-          if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 1500 });
-          else window.setTimeout(run, 800);
+          if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 2500 });
+          else window.setTimeout(run, 1200);
         }
 
         function refreshQuotes(includeEma) {
           fetchBtc();
-          fetchBtcStats();
           fetchHyperliquidMacroAll(hlPrimaryLive);
           if (includeEma) scheduleEmaRefresh(false);
         }
@@ -1392,6 +1573,7 @@
           var now = Date.now();
           if (now - lastFocusRefreshAt < 3000) return;
           lastFocusRefreshAt = now;
+          if (Object.keys(priceBuffer).length) flushQuotes(true);
           var emaStale = !(cachedState && cachedState.emaSavedAt && (now - cachedState.emaSavedAt < EMA_CACHE_FRESH_MS));
           refreshQuotes(emaStale);
         }
@@ -1399,18 +1581,31 @@
         startBtcSockets();
         startHyperliquidSocket();
         refreshQuotes(false);
-        // Defer heavy 300-day candle downloads when fresh EMA cache is already painted.
+        // Defer heavy 300-day candle downloads so critical quotes never compete for connections.
         var hasFreshEmaCache = Boolean(cachedState && cachedState.emaSavedAt && (Date.now() - cachedState.emaSavedAt < EMA_CACHE_FRESH_MS));
-        scheduleEmaRefresh(hasFreshEmaCache);
+        if (hasFreshEmaCache) {
+          scheduleEmaRefresh(true);
+        } else {
+          stockEmaQueued = true;
+          // OKX EMA200 piggybacks on fetchBtc() completion, with a 600ms safety net if WS beat REST.
+          window.setTimeout(function () {
+            if (!emaRequest && !(cachedState && cachedState.emaSavedAt && Date.now() - cachedState.emaSavedAt < EMA_CACHE_FRESH_MS)) {
+              fetchEma200();
+            }
+          }, 600);
+        }
+
         window.setInterval(fetchBtcStats, STATS_INTERVAL);
-        window.setInterval(function () { scheduleEmaRefresh(false); }, EMA_INTERVAL);
+        window.setInterval(function () { if (!document.hidden) scheduleEmaRefresh(false); }, EMA_INTERVAL);
         window.setInterval(function () {
+          if (document.hidden) return;
           if (!btcPrimaryLive) fetchBtc();
           if (!hlPrimaryLive) fetchHyperliquidMacroAll(false);
         }, REST_FALLBACK_MS);
         window.setInterval(function () { fetchHyperliquidMacroAll(true); }, STATS_INTERVAL);
         window.setInterval(watchdog, 1000);
         window.addEventListener("focus", refreshOnResume, { passive: true });
+        window.addEventListener("pagehide", writeCache, { passive: true });
         window.addEventListener("pageshow", function (event) {
           if (event && event.persisted) {
             refreshOnResume();
@@ -1420,13 +1615,11 @@
         window.addEventListener("orientationchange", function () { refitAllPrices("orientationchange"); }, { passive: true });
         window.addEventListener("resize", function () { updateGrid(); refitAllPrices("resize"); }, { passive: true });
         if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { refitAllPrices("visualViewport"); }, { passive: true });
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { refitAllPrices("fonts-ready"); }).catch(function () {});
-        if (document.fonts && typeof document.fonts.addEventListener === "function") document.fonts.addEventListener("loadingdone", function () { refitAllPrices("fonts-loadingdone"); });
         document.addEventListener("visibilitychange", function () {
           if (document.visibilityState === "visible") refreshOnResume();
+          else writeCache();
         });
       }());
     </script>
-    <script defer src="./best-option-card.js?v=20261225-fast100x"></script>
   </body>
 </html>
