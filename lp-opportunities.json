@@ -1,11 +1,11 @@
 {
   "schema": "lp-radar-v1",
   "policy_version": "FEE_24H_TVL100K_MCAP500K_DISCOVERY",
-  "generated_at_ms": 1798440190146,
+  "generated_at_ms": 1798484773269,
   "read_only": true,
   "merkl": {
     "state": "NO_VERIFIED_NET_EDGE",
-    "sampled": 25,
+    "sampled": 21,
     "identity_check": "MATCHED",
     "types": [
       "UNISWAP_V3",
@@ -24,8 +24,8 @@
       "chain_id": 4663,
       "pool_identifier": "0xc9dff44f8d08713e07daf8efab6f533cc182f7e2f2f29429a983ab6604b270b1",
       "type": "UNISWAP_V4",
-      "tvl_usd": 211159.12350206616,
-      "incentive_apr_pct": 61.72137515161967,
+      "tvl_usd": 219047.0345770247,
+      "incentive_apr_pct": 59.51096881981255,
       "valid_campaign_count": 1,
       "reward_tokens": [
         "USDG"
@@ -35,7 +35,7 @@
         "USDG",
         "MU"
       ],
-      "score": 20.056542,
+      "score": 19.696146,
       "reward_policy": {
         "out_of_range_incentivized": false,
         "fee_weight_min": 10000,
@@ -60,29 +60,29 @@
     "best": null,
     "fee_leader": {
       "platform": "Meteora",
-      "name": "ETCHY-SOL",
-      "address": "DCQw8rSm4eUkhw4CwfTBz3u8srJ7SYkSDXCLySHrHH5h",
+      "name": "MU-USDC",
+      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
       "token_mints": [
-        "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
-        "So11111111111111111111111111111111111111112"
+        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "ETCHY",
-        "SOL"
+        "MU",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 4369042.078938039,
-      "token_y_market_cap_usd": 35165262358.77248,
-      "min_token_market_cap_usd": 4369042.078938039,
-      "tvl_usd": 145160.18480187526,
-      "fee_24h_usd": 3929.0769164262288,
-      "fee_30m_usd": 948.0212632709104,
-      "fee_1h_usd": 962.4833374697456,
-      "fee_4h_usd": 1166.442773777981,
-      "volume_24h_usd": 360141.0643368983,
-      "pool_age_days": 37.4,
-      "pool_base_fee_pct": 0.8,
+      "token_x_market_cap_usd": 5302872.84275959,
+      "token_y_market_cap_usd": 7897126989.383133,
+      "min_token_market_cap_usd": 5302872.84275959,
+      "tvl_usd": 3127770.297480444,
+      "fee_24h_usd": 5124.83635999614,
+      "fee_30m_usd": 0,
+      "fee_1h_usd": 67.03618191044598,
+      "fee_4h_usd": 535.8672671689113,
+      "volume_24h_usd": 2741335.4235972934,
+      "pool_age_days": 189.2,
+      "pool_base_fee_pct": 0.2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 3929.0769164262288,
+      "ranking_value_usd": 5124.83635999614,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -95,29 +95,29 @@
     },
     "research_leader": {
       "platform": "Meteora",
-      "name": "ETCHY-SOL",
-      "address": "DCQw8rSm4eUkhw4CwfTBz3u8srJ7SYkSDXCLySHrHH5h",
+      "name": "MU-USDC",
+      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
       "token_mints": [
-        "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
-        "So11111111111111111111111111111111111111112"
+        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       ],
       "token_symbols": [
-        "ETCHY",
-        "SOL"
+        "MU",
+        "USDC"
       ],
-      "token_x_market_cap_usd": 4369042.078938039,
-      "token_y_market_cap_usd": 35165262358.77248,
-      "min_token_market_cap_usd": 4369042.078938039,
-      "tvl_usd": 145160.18480187526,
-      "fee_24h_usd": 3929.0769164262288,
-      "fee_30m_usd": 948.0212632709104,
-      "fee_1h_usd": 962.4833374697456,
-      "fee_4h_usd": 1166.442773777981,
-      "volume_24h_usd": 360141.0643368983,
-      "pool_age_days": 37.4,
-      "pool_base_fee_pct": 0.8,
+      "token_x_market_cap_usd": 5302872.84275959,
+      "token_y_market_cap_usd": 7897126989.383133,
+      "min_token_market_cap_usd": 5302872.84275959,
+      "tvl_usd": 3127770.297480444,
+      "fee_24h_usd": 5124.83635999614,
+      "fee_30m_usd": 0,
+      "fee_1h_usd": 67.03618191044598,
+      "fee_4h_usd": 535.8672671689113,
+      "volume_24h_usd": 2741335.4235972934,
+      "pool_age_days": 189.2,
+      "pool_base_fee_pct": 0.2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 3929.0769164262288,
+      "ranking_value_usd": 5124.83635999614,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -132,8 +132,8 @@
     "min_tvl_usd": 100000,
     "min_token_market_cap_usd": 500000,
     "token_market_cap_rule": "BOTH_TOKENS",
-    "sampled": 134,
-    "api_total_after_tvl_filter": 134,
+    "sampled": 133,
+    "api_total_after_tvl_filter": 133,
     "pages": 1,
     "page_size": 200,
     "max_pages": 12,
