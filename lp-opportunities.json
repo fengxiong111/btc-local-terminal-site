@@ -1,11 +1,11 @@
 {
   "schema": "lp-radar-v1",
   "policy_version": "FEE_24H_TVL100K_MCAP500K_DISCOVERY",
-  "generated_at_ms": 1798528417218,
+  "generated_at_ms": 1798562035431,
   "read_only": true,
   "merkl": {
     "state": "NO_VERIFIED_NET_EDGE",
-    "sampled": 25,
+    "sampled": 27,
     "identity_check": "MATCHED",
     "types": [
       "UNISWAP_V3",
@@ -24,8 +24,8 @@
       "chain_id": 4663,
       "pool_identifier": "0xc9dff44f8d08713e07daf8efab6f533cc182f7e2f2f29429a983ab6604b270b1",
       "type": "UNISWAP_V4",
-      "tvl_usd": 224080.9494109939,
-      "incentive_apr_pct": 58.17114769850169,
+      "tvl_usd": 213938.88293275388,
+      "incentive_apr_pct": 60.93737067985198,
       "valid_campaign_count": 1,
       "reward_tokens": [
         "USDG"
@@ -35,7 +35,7 @@
         "USDG",
         "MU"
       ],
-      "score": 19.472676,
+      "score": 19.931689,
       "reward_policy": {
         "out_of_range_incentivized": false,
         "fee_weight_min": 10000,
@@ -60,29 +60,29 @@
     "best": null,
     "fee_leader": {
       "platform": "Meteora",
-      "name": "MU-USDC",
-      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
+      "name": "SKYNET-SOL",
+      "address": "EWhJZaM3t89x8d8wUJ5WrP1TMW8CBFJuySF837EBD5Wo",
       "token_mints": [
-        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        "2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC",
+        "So11111111111111111111111111111111111111112"
       ],
       "token_symbols": [
-        "MU",
-        "USDC"
+        "SKYNET",
+        "SOL"
       ],
-      "token_x_market_cap_usd": 5370066.459311925,
-      "token_y_market_cap_usd": 7977097876.265297,
-      "min_token_market_cap_usd": 5370066.459311925,
-      "tvl_usd": 3152777.662231732,
-      "fee_24h_usd": 4615.036290908495,
-      "fee_30m_usd": 29.88444391115175,
-      "fee_1h_usd": 29.88444391115175,
-      "fee_4h_usd": 135.28016642130365,
-      "volume_24h_usd": 2460622.9592330516,
-      "pool_age_days": 189.7,
-      "pool_base_fee_pct": 0.2,
+      "token_x_market_cap_usd": 2750091.3534026616,
+      "token_y_market_cap_usd": 35512624536.85373,
+      "min_token_market_cap_usd": 2750091.3534026616,
+      "tvl_usd": 156643.00388561827,
+      "fee_24h_usd": 3947.915870560773,
+      "fee_30m_usd": 293.0809093627244,
+      "fee_1h_usd": 406.6308218658624,
+      "fee_4h_usd": 857.26565826369,
+      "volume_24h_usd": 214898.0533949827,
+      "pool_age_days": 14.7,
+      "pool_base_fee_pct": 2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 4615.036290908495,
+      "ranking_value_usd": 3947.915870560773,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
@@ -95,29 +95,29 @@
     },
     "research_leader": {
       "platform": "Meteora",
-      "name": "MU-USDC",
-      "address": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
+      "name": "SKYNET-SOL",
+      "address": "EWhJZaM3t89x8d8wUJ5WrP1TMW8CBFJuySF837EBD5Wo",
       "token_mints": [
-        "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
-        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        "2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC",
+        "So11111111111111111111111111111111111111112"
       ],
       "token_symbols": [
-        "MU",
-        "USDC"
+        "SKYNET",
+        "SOL"
       ],
-      "token_x_market_cap_usd": 5370066.459311925,
-      "token_y_market_cap_usd": 7977097876.265297,
-      "min_token_market_cap_usd": 5370066.459311925,
-      "tvl_usd": 3152777.662231732,
-      "fee_24h_usd": 4615.036290908495,
-      "fee_30m_usd": 29.88444391115175,
-      "fee_1h_usd": 29.88444391115175,
-      "fee_4h_usd": 135.28016642130365,
-      "volume_24h_usd": 2460622.9592330516,
-      "pool_age_days": 189.7,
-      "pool_base_fee_pct": 0.2,
+      "token_x_market_cap_usd": 2750091.3534026616,
+      "token_y_market_cap_usd": 35512624536.85373,
+      "min_token_market_cap_usd": 2750091.3534026616,
+      "tvl_usd": 156643.00388561827,
+      "fee_24h_usd": 3947.915870560773,
+      "fee_30m_usd": 293.0809093627244,
+      "fee_1h_usd": 406.6308218658624,
+      "fee_4h_usd": 857.26565826369,
+      "volume_24h_usd": 214898.0533949827,
+      "pool_age_days": 14.7,
+      "pool_base_fee_pct": 2,
       "ranking_metric": "ABSOLUTE_POOL_FEES_24H_USD",
-      "ranking_value_usd": 4615.036290908495,
+      "ranking_value_usd": 3947.915870560773,
       "status": "WATCH_NET_UNVERIFIED",
       "net_edge_state": "UNKNOWN_NO_POSITION_LEVEL_FEES_OR_EXIT_QUOTE",
       "missing": [
